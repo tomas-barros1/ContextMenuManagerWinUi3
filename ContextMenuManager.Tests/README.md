@@ -1,5 +1,20 @@
 # Regression tests
 
+## Settings initialization regression
+
+The crash log showed Settings navigation failing in `LoadLanguages`: assigning
+`SelectedItem` raised `OnLanguageChanged` during page construction, which sent an
+empty System default tag to MRT's `PrimaryLanguageOverride` setter and threw.
+The handler now ignores initialization events and only saves explicit user changes
+for the next launch. Returning to System default removes the saved override; it
+never passes an empty language tag to MRT.
+
+Three source-contract tests guard initialization order, deferred language changes,
+and the startup nonempty check. They do not instantiate WinUI. Manual validation
+is still required: open Settings with System default selected, leave and reopen it,
+choose English, restart, then select System default and restart again. Opening
+Settings alone must not modify the saved language or display the restart notice.
+
 ## Window and toolbar icon checks
 
 Three configuration tests verify the ICO image ranges, build/publish asset copying,

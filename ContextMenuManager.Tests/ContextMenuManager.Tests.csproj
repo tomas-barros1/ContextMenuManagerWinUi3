@@ -12,6 +12,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="../ContextMenuManager/Views/SettingsPage.xaml.cs" Link="Fixtures/SettingsPage.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../ContextMenuManager/App.xaml.cs" Link="Fixtures/App.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../ContextMenuManager/Views/ShellItemsPage.xaml" Link="Fixtures/ShellItemsPage.xaml" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../ContextMenuManager/Assets/ContextMenuManager.ico" Link="Fixtures/ContextMenuManager.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../ContextMenuManager/ContextMenuManager.csproj" Link="Fixtures/App.csproj" CopyToOutputDirectory="PreserveNewest" />

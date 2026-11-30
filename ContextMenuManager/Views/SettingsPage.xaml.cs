@@ -1,5 +1,3 @@
-using System.Reflection;
-using Microsoft.Windows.Globalization;
 using ContextMenuManager.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -102,10 +100,11 @@ public sealed partial class SettingsPage : Page
 
     private void OnLanguageChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (LanguageCombo.SelectedItem is not LanguageOption option) return;
+        if (_initializing || LanguageCombo.SelectedItem is not LanguageOption option) return;
 
+        // Apply on the next launch. In particular, the empty System default tag
+        // must never be passed to MRT's PrimaryLanguageOverride setter.
         AppConfig.Set(App.LanguageOverrideKey, string.IsNullOrEmpty(option.Tag) ? null : option.Tag);
-        ApplicationLanguages.PrimaryLanguageOverride = option.Tag;
 
         RestartNote.Visibility = Visibility.Visible;
     }
