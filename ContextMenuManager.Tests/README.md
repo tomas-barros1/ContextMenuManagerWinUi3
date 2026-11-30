@@ -1,6 +1,6 @@
 # Testes de regressão
 
-Requer Windows e SDK .NET 10 ou posterior.
+Requer Windows e SDK .NET 11 ou posterior.
 
 ```powershell
 dotnet test ContextMenuManager.Tests/ContextMenuManager.Tests.csproj
