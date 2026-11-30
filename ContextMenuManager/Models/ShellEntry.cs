@@ -258,18 +258,6 @@ public sealed class ShellEntry : ObservableObject
             if (OsVersion > Vista && Convert.ToInt32(RegistryEx.GetValue(RegPath, "CommandFlags") ?? 0) % 16 >= 8) return false;
             return true;
         }
-        set
-        {
-            if (!value) EnsureCanRemove();
-            if (IsShellEx)
-            {
-                SetShellExVisible(value);
-            }
-            else
-            {
-                SetShellVisible(value);
-            }
-        }
     }
 
     private void SetShellVisible(bool visible)
@@ -301,10 +289,26 @@ public sealed class ShellEntry : ObservableObject
         }
     }
 
-    private void SetShellExVisible(bool visible)
+    public async Task SetVisibleAsync(bool visible)
     {
-        RegPath = ShellExVisibility.SetVisible(RegPath, visible);
+        if (visible == IsVisible) return;
+        if (!visible) EnsureCanRemove();
+
+        if (IsShellEx)
+        {
+            RegPath = await ShellExVisibility.SetVisibleWithBackupAsync(
+                RegPath, visible, RegistryBackup.DefaultDirectory);
+        }
+        else
+        {
+            await RegistryBackup.ExecuteAsync(new[] { RegPath }, RegistryBackup.DefaultDirectory,
+                "visibility change", () => SetShellVisible(visible));
+        }
+        RefreshDisplay();
     }
+
+    public Task EditWithBackupAsync(Action edit) => RegistryBackup.ExecuteAsync(
+        new[] { RegPath }, RegistryBackup.DefaultDirectory, "edit", edit);
 
     public bool InitialVisible { get; private set; }
 

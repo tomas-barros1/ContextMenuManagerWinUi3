@@ -14,7 +14,7 @@ Implement and validate one step at a time. Each change must include tests and it
 
 ## Step 1 — Fixes and safety
 
-- [x] Fix `SetShellExVisible()` in `ContextMenuManager/Models/ShellEntry.cs`: enabling uses `ContextMenuHandlers`; disabling uses `-ContextMenuHandlers`. Logic extracted to `Services/ShellExVisibility.cs`, with five passing regression tests and a build without warnings/errors.
+- [x] Fix ShellEx visibility in `ContextMenuManager/Models/ShellEntry.cs` (now exposed through `SetVisibleAsync()`): enabling uses `ContextMenuHandlers`; disabling uses `-ContextMenuHandlers`. Logic extracted to `Services/ShellExVisibility.cs`, with five passing regression tests and a build without warnings/errors.
 - [x] Protect the `open` verb when disabling or deleting entries.
 - [x] Protect the shortcut opening handler: GUID `00021401-0000-0000-c000-000000000046`.
 - [x] Add an essential-entry protection setting, enabled by default. Policy covered by 15 tests; Release build passed. Manual toggle and dialog validation remains pending.
@@ -24,7 +24,7 @@ Implement and validate one step at a time. Each change must include tests and it
 
 - [x] Export shell and ShellEx entries to `.reg` through a dedicated list button. Native export through `reg.exe`, using a temporary file and preserving the destination on failure. Five integration tests passed; the file picker and dialog still need manual validation.
 - [x] Automatically back up entries before deletion. Export every affected tree before deleting any, including both ShellEx locations when present. Backup failure cancels deletion. Six integration tests passed; manual UI validation remains pending.
-- [ ] Extend automatic backups to edits and visibility changes.
+- [x] Extend automatic backups to all current UI edit actions and visibility changes. Failed exports block mutation; existing ShellEx destinations are also backed up. Unchanged visibility creates no backup. Twelve additional integration cases passed; manual UI checks remain pending.
 - [x] Provide access to the backup folder from Settings. Manual Explorer launch validation remains pending.
 - [ ] Open the selected entry in Registry Editor.
 - [ ] Open the executable/DLL location in File Explorer.

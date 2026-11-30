@@ -108,9 +108,10 @@ public sealed partial class ShellItemsPage : Page
         if (sender is not CheckBox checkBox || checkBox.DataContext is not ShellEntry item) return;
 
         bool target = checkBox.IsChecked == true;
+        ItemsList.IsEnabled = false;
         try
         {
-            await Task.Run(() => item.IsVisible = target);
+            await item.SetVisibleAsync(target);
             _suppressToggle = true;
             item.Visible = item.IsVisible;
             checkBox.IsChecked = item.IsVisible;
@@ -123,6 +124,11 @@ public sealed partial class ShellItemsPage : Page
             checkBox.IsChecked = item.Visible;
             _suppressToggle = false;
             await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+        }
+        finally
+        {
+            _suppressToggle = false;
+            ItemsList.IsEnabled = true;
         }
     }
 
@@ -253,15 +259,20 @@ public sealed partial class ShellItemsPage : Page
 
     private async Task RunEditAsync(ShellEntry item, Action action, bool refreshIcon = false)
     {
+        ItemsList.IsEnabled = false;
         try
         {
-            await Task.Run(action);
+            await item.EditWithBackupAsync(action);
             if (refreshIcon) await RefreshItemIconAsync(item);
         }
         catch (Exception ex)
         {
             item.RefreshDisplay();
             await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+        }
+        finally
+        {
+            ItemsList.IsEnabled = true;
         }
     }
 

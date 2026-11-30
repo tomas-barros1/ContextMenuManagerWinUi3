@@ -61,4 +61,21 @@ exports must succeed before any deletion begins.
 
 Pending manual validation: delete a disposable entry through the UI, inspect its
 backup, and open the backup folder from Settings. Protection checks run before
-backup/deletion. Backups for edits and visibility changes are not implemented yet.
+backup/deletion.
+
+## Edit and visibility backups
+
+Twelve additional integration cases cover original values being exported before
+edits, backup failures blocking mutation, mutation failures retaining snapshots,
+ShellEx moves with existing or absent destinations, no-op visibility requests,
+and failed visibility backups preserving both locations.
+
+All current UI edit actions use `EditWithBackupAsync`; visibility changes use
+`SetVisibleAsync`. ShellEx moves include an existing destination in the snapshot
+because the move may overwrite its values. Snapshot instructions warn that
+importing the original key does not remove a newly created counterpart.
+
+Pending manual checks: edit a disposable entry's name, command, icon, position,
+and attributes; toggle disposable shell/ShellEx entries; inspect each snapshot;
+verify failed backups leave UI state consistent. No-op visibility requests should
+not produce snapshots during list loading.
