@@ -11,6 +11,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Title = Loc.Get("AppTitle");
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "ContextMenuManager.ico"));
     }
 
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

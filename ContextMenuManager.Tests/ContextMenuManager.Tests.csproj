@@ -11,6 +11,11 @@
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Include="../ContextMenuManager/Assets/ContextMenuManager.ico" Link="Fixtures/ContextMenuManager.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../ContextMenuManager/ContextMenuManager.csproj" Link="Fixtures/App.csproj" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../ContextMenuManager/MainWindow.xaml.cs" Link="Fixtures/MainWindow.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <!-- Compile the production services without starting the WinUI application. -->
   <ItemGroup>
     <Compile Include="../ContextMenuManager/Services/ShellEntryProtection.cs" Link="Services/ShellEntryProtection.cs" />
