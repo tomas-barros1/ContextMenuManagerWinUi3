@@ -263,4 +263,10 @@
   <data name="ExportRegistrySuccessTitle" xml:space="preserve">
     <value>Entry exported</value>
   </data>
+  <data name="DeleteBackupNotice" xml:space="preserve">
+    <value>A registry backup will be saved before deletion. If the backup fails, nothing will be deleted. Backups are available from Settings.</value>
+  </data>
+  <data name="OpenBackupFolderButton.Content" xml:space="preserve">
+    <value>Open backup folder</value>
+  </data>
 </root>

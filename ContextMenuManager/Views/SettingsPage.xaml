@@ -21,6 +21,8 @@
             <ToggleSwitch x:Name="ProtectOpenToggle" x:Uid="ProtectOpenToggle" Toggled="OnProtectionChanged" />
             <TextBlock x:Uid="ProtectionDescription" TextWrapping="Wrap" />
 
+            <Button x:Uid="OpenBackupFolderButton" Click="OnOpenBackupFolder" />
+
             <TextBlock x:Uid="AboutHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
             <TextBlock
                 x:Name="VersionText"

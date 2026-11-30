@@ -326,18 +326,20 @@ public sealed class ShellEntry : ObservableObject
     private void EnsureCanRemove() => ShellEntryProtection.EnsureCanRemove(
         KeyName, IsShellEx, Guid, AppConfig.ProtectOpenItems, Loc.Get("ProtectedEntryMessage"));
 
-    public void Delete()
+    public async Task DeleteAsync()
     {
         EnsureCanRemove();
+        List<string> paths = new() { RegPath };
         if (IsShellEx)
         {
-            // Remove both the active and the disabled ("-") locations.
+            // Back up both locations, if present, before deleting either one.
             string other = IsVisible
                 ? $@"{ShellExPath}\-ContextMenuHandlers\{KeyName}"
                 : $@"{ShellExPath}\ContextMenuHandlers\{KeyName}";
-            RegistryEx.DeleteKeyTree(other);
+            using var otherKey = RegistryEx.GetRegistryKey(other);
+            if (otherKey != null) paths.Add(other);
         }
-        RegistryEx.DeleteKeyTree(RegPath);
+        await RegistryBackup.DeleteAsync(paths, RegistryBackup.DefaultDirectory);
     }
 
     // ---- Editing (port of the original's context menu actions) ----

@@ -23,8 +23,9 @@ Implement and validate one step at a time. Each change must include tests and it
 ## Step 2 — Backups and inspection tools
 
 - [x] Export shell and ShellEx entries to `.reg` through a dedicated list button. Native export through `reg.exe`, using a temporary file and preserving the destination on failure. Five integration tests passed; the file picker and dialog still need manual validation.
-- [ ] Automatically back up entries before destructive operations.
-- [ ] Provide access to the backup folder.
+- [x] Automatically back up entries before deletion. Export every affected tree before deleting any, including both ShellEx locations when present. Backup failure cancels deletion. Six integration tests passed; manual UI validation remains pending.
+- [ ] Extend automatic backups to edits and visibility changes.
+- [x] Provide access to the backup folder from Settings. Manual Explorer launch validation remains pending.
 - [ ] Open the selected entry in Registry Editor.
 - [ ] Open the executable/DLL location in File Explorer.
 - [ ] Open the associated file's properties.

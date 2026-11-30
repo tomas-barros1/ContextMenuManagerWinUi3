@@ -45,6 +45,30 @@ public sealed partial class SettingsPage : Page
         if (!_initializing) AppConfig.ProtectOpenItems = ProtectOpenToggle.IsOn;
     }
 
+    private async void OnOpenBackupFolder(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Directory.CreateDirectory(RegistryBackup.DefaultDirectory);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = RegistryBackup.DefaultDirectory,
+                UseShellExecute = true,
+            });
+        }
+        catch (Exception ex)
+        {
+            ContentDialog dialog = new()
+            {
+                XamlRoot = XamlRoot,
+                Title = Loc.Get("ErrorTitle"),
+                Content = Loc.Format("OperationFailed", ex.Message),
+                CloseButtonText = Loc.Get("OK"),
+            };
+            await dialog.ShowAsync();
+        }
+    }
+
     private void OnLanguageChanged(object sender, SelectionChangedEventArgs e)
     {
         if (LanguageCombo.SelectedItem is not LanguageOption option) return;

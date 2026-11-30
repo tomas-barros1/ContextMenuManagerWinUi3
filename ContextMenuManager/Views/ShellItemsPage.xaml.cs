@@ -167,7 +167,8 @@ public sealed partial class ShellItemsPage : Page
         {
             XamlRoot = XamlRoot,
             Title = Loc.Get("DeleteConfirmTitle"),
-            Content = Loc.Format("DeleteConfirmMessage", item.Title),
+            Content = Loc.Format("DeleteConfirmMessage", item.Title)
+                + "\n\n" + Loc.Get("DeleteBackupNotice"),
             PrimaryButtonText = Loc.Get("Delete"),
             CloseButtonText = Loc.Get("Cancel"),
             DefaultButton = ContentDialogButton.Primary,
@@ -175,9 +176,10 @@ public sealed partial class ShellItemsPage : Page
 
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
 
+        ItemsList.IsEnabled = false;
         try
         {
-            await Task.Run(item.Delete);
+            await item.DeleteAsync();
             _allItems.Remove(item);
             _items.Remove(item);
             CountText.Text = _items.Count == 0
@@ -187,6 +189,10 @@ public sealed partial class ShellItemsPage : Page
         catch (Exception ex)
         {
             await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+        }
+        finally
+        {
+            ItemsList.IsEnabled = true;
         }
     }
 

@@ -44,3 +44,21 @@ No `.reg` files are imported.
 Pending manual validation: export a shell entry and a ShellEx entry from the UI,
 cancel the picker, and verify the message/path after saving. Importing a `.reg`
 file merges data into the registry; it is not a complete state restoration.
+
+## Automatic deletion backups
+
+Six integration tests cover backing up both ShellEx locations before deletion,
+preserving all keys when a later export fails, an unusable backup directory,
+unique snapshots across repeated deletions, duplicate paths, and empty input.
+Only disposable HKCU keys and temporary directories are modified.
+
+Application backups are stored under
+`%LOCALAPPDATA%\ContextMenuManager\Backups\<UTC timestamp>-<GUID>`.
+Each snapshot includes numbered `.reg` files and English restoration instructions.
+Completed exports are retained if a later export or deletion fails. Deletion is
+not transactional: a deletion failure can leave some keys deleted, but all
+exports must succeed before any deletion begins.
+
+Pending manual validation: delete a disposable entry through the UI, inspect its
+backup, and open the backup folder from Settings. Protection checks run before
+backup/deletion. Backups for edits and visibility changes are not implemented yet.
