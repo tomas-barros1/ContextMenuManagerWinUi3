@@ -21,7 +21,12 @@ public sealed class ToolbarIconTests
         Assert.Equal("0", (string?)button.Attribute("Padding"));
         Assert.Equal("0", (string?)button.Attribute("MinWidth"));
         Assert.Equal(handler, (string?)button.Attribute("Click"));
-        var icon = Assert.Single(button.Elements(ui + "PathIcon"));
+        var icon = Assert.Single(button.Elements(ui + (uid == "RefreshButton" ? "Path" : "PathIcon")));
+        if (uid == "RefreshButton")
+        {
+            Assert.Equal("Uniform", (string?)icon.Attribute("Stretch"));
+            Assert.Equal("{Binding Foreground, ElementName=RefreshButton}", (string?)icon.Attribute("Fill"));
+        }
         Assert.Equal("16", (string?)icon.Attribute("Width"));
         Assert.Equal("16", (string?)icon.Attribute("Height"));
         Assert.False(string.IsNullOrWhiteSpace((string?)icon.Attribute("Data")));
