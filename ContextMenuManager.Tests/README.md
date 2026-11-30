@@ -1,46 +1,46 @@
-# Testes de regressão
+# Regression tests
 
-Requer Windows e SDK .NET 11 ou posterior.
+Requires Windows and the .NET 11 SDK or later.
 
 ```powershell
 dotnet test ContextMenuManager.Tests/ContextMenuManager.Tests.csproj
 dotnet build ContextMenuManager/ContextMenuManager.csproj
 ```
 
-Os testes compilam os mesmos serviços usados pela aplicação, sem iniciar o WinUI.
-Os testes de Registro usam apenas subchaves exclusivas com GUID sob
-`HKCU\Software\ContextMenuManager.Tests`, removidas ao final de cada teste.
-Não modificam menus reais nem exigem administrador.
+Tests compile the same services used by the application without starting WinUI.
+Registry tests use only unique GUID subkeys under
+`HKCU\Software\ContextMenuManager.Tests`, removed after each test.
+They do not modify real context menus or require administrator privileges.
 
 ## ShellEx
 
-Cinco casos verificam ativação, desativação, repetição do estado atual e ciclo
-desativar/reativar. Também verificam persistência ao reabrir as chaves,
-preservação de valores, tipos e subchaves, e remoção da localização anterior.
+Five cases cover enabling, disabling, repeating the current state, and a
+disable/enable round trip. They also verify persistence by reopening keys,
+preservation of values, types, and subkeys, and removal of the previous location.
 
-Os cinco casos falharam com a lógica invertida original e passaram após a correção.
-A validação automatizada não substitui um teste manual da interface.
+All five cases failed with the original inverted logic and passed after the fix.
+Automated validation does not replace manual UI testing.
 
-## Proteção de entradas essenciais
+## Essential-entry protection
 
-Quinze casos verificam configuração segura por padrão, identificação de `open`
-sem diferenciar maiúsculas/minúsculas, proteção do GUID de abertura de atalhos,
-liberação de entradas comuns, mensagem de bloqueio e desativação explícita da proteção.
-Não alteram configurações reais nem entradas essenciais do Windows.
+Fifteen cases cover safe configuration defaults, case-insensitive `open`
+identification, protection of the shortcut opening GUID, allowing ordinary entries,
+the blocking message, and explicitly disabling protection.
+They do not change real settings or essential Windows entries.
 
-A política é aplicada no modelo antes de desativar ou excluir. Ainda é necessário
-validar manualmente a interface: persistência da opção em Configurações, mensagens
-de bloqueio e restauração visual do checkbox após uma operação recusada.
-Não testar exclusão de entradas essenciais reais.
+The policy is enforced in the model before disabling or deleting. Manual UI
+validation is still required: persistence of the Settings option, blocking
+messages, and checkbox state restoration after a rejected operation.
+Do not test deletion of real essential entries.
 
-## Exportação do Registro
+## Registry export
 
-Cinco testes executam o `reg.exe` do Windows contra chaves exclusivas em HKCU e
-arquivos temporários. Verificam Unicode, tipos de valores, subchaves, substituição
-bem-sucedida, preservação do arquivo anterior quando a chave não existe e falha
-com diretório de destino inexistente. Chaves e arquivos são removidos ao final.
-Nenhum arquivo `.reg` é importado.
+Five tests run Windows `reg.exe` against unique HKCU keys and temporary files.
+They verify Unicode, value types, subkeys, successful replacement, preservation
+of an existing backup when the key is missing, and failure when the destination
+directory does not exist. Keys and files are removed afterward.
+No `.reg` files are imported.
 
-Validação manual pendente: exportar uma entrada shell e uma ShellEx pela interface,
-cancelar o seletor e confirmar a mensagem/caminho após salvar. Importar um `.reg`
-faz uma mesclagem no Registro; não constitui restauração completa de estado.
+Pending manual validation: export a shell entry and a ShellEx entry from the UI,
+cancel the picker, and verify the message/path after saving. Importing a `.reg`
+file merges data into the registry; it is not a complete state restoration.

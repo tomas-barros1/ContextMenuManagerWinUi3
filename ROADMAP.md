@@ -1,112 +1,112 @@
-# Roadmap de paridade com o ContextMenuManager original
+# Feature parity roadmap
 
-Comparação estática realizada com a antiga codebase `ContextMenuManager-master`, antes de sua remoção. Os itens abaixo não foram validados executando a interface.
+Based on a static comparison with the former `ContextMenuManager-master` codebase before its removal. The initial findings were not verified by running the UI.
 
-Vamos implementar e validar uma etapa por vez. Marcar como concluído somente após implementação e verificação.
+Implement and validate one step at a time. Each change must include tests and its own commit. Mark items complete only after implementation and verification; track pending manual checks explicitly.
 
-## Já disponível
+## Already available
 
-- Dez categorias básicas: arquivos, pastas, diretórios, fundo da pasta, desktop, unidades, todos os objetos, computador, lixeira e bibliotecas.
-- Listagem de entradas shell e ShellEx.
-- Criação e exclusão de comandos shell.
-- Edição de nome, comando, ícone, posição e alguns atributos.
-- Pesquisa na lista e idiomas português/inglês.
+- Ten basic categories: files, folders, directories, folder background, desktop, drives, all objects, computer, recycle bin, and libraries.
+- Listing shell entries and ShellEx handlers.
+- Creating and deleting shell commands.
+- Editing names, commands, icons, positions, and selected attributes.
+- List filtering and English/Portuguese localization.
 
-## Etapa 1 — Correções e segurança
+## Step 1 — Fixes and safety
 
-- [x] Corrigir `SetShellExVisible()` em `ContextMenuManager/Models/ShellEntry.cs`: ativar usa `ContextMenuHandlers`; desativar usa `-ContextMenuHandlers`. Lógica extraída para `Services/ShellExVisibility.cs`, com 5 testes de regressão aprovados e build sem avisos/erros.
-- [x] Aplicar proteção do verbo `open` também ao desativar e excluir entradas.
-- [x] Proteger o handler de abertura de atalhos: GUID `00021401-0000-0000-c000-000000000046`.
-- [x] Disponibilizar configuração de proteção de entradas essenciais, habilitada por padrão. Política coberta por 15 testes; build Release aprovado. Validação manual do toggle e dos diálogos ainda pendente.
-- [ ] Validar ativação/desativação e persistência após recarregar a lista, usando entradas de teste.
+- [x] Fix `SetShellExVisible()` in `ContextMenuManager/Models/ShellEntry.cs`: enabling uses `ContextMenuHandlers`; disabling uses `-ContextMenuHandlers`. Logic extracted to `Services/ShellExVisibility.cs`, with five passing regression tests and a build without warnings/errors.
+- [x] Protect the `open` verb when disabling or deleting entries.
+- [x] Protect the shortcut opening handler: GUID `00021401-0000-0000-c000-000000000046`.
+- [x] Add an essential-entry protection setting, enabled by default. Policy covered by 15 tests; Release build passed. Manual toggle and dialog validation remains pending.
+- [ ] Validate enabling/disabling and persistence after reloading the list, using test entries.
 
-## Etapa 2 — Backup e ferramentas de inspeção
+## Step 2 — Backups and inspection tools
 
-- [x] Exportar entradas shell e ShellEx para `.reg` pelo botão dedicado da lista. Exportação nativa via `reg.exe`, com arquivo temporário e preservação do destino em caso de falha. Cinco testes de integração aprovados; seletor de arquivo e diálogo ainda precisam de validação manual.
-- [ ] Backup automático antes de operações destrutivas.
-- [ ] Acesso à pasta de backups.
-- [ ] Abrir a entrada selecionada no Regedit.
-- [ ] Abrir a localização do executável/DLL no Explorer.
-- [ ] Abrir propriedades do arquivo associado.
-- [ ] Pesquisar informações da entrada na web.
-- [ ] Reiniciar o Explorer pela interface, com confirmação.
+- [x] Export shell and ShellEx entries to `.reg` through a dedicated list button. Native export through `reg.exe`, using a temporary file and preserving the destination on failure. Five integration tests passed; the file picker and dialog still need manual validation.
+- [ ] Automatically back up entries before destructive operations.
+- [ ] Provide access to the backup folder.
+- [ ] Open the selected entry in Registry Editor.
+- [ ] Open the executable/DLL location in File Explorer.
+- [ ] Open the associated file's properties.
+- [ ] Search the web for information about an entry.
+- [ ] Restart File Explorer from the UI, with confirmation.
 
-## Etapa 3 — Submenus e comandos compartilhados
+## Step 3 — Submenus and shared commands
 
-Hoje a aplicação detecta `SubCommands`/`ExtendedSubCommandsKey` e cria um menu múltiplo vazio, mas não permite editar seus filhos. O indicador visual de submenu não possui ação.
+The application currently detects `SubCommands`/`ExtendedSubCommandsKey` and creates empty multi-item menus, but cannot edit their children. The submenu indicator has no action.
 
-- [ ] Abrir e listar subitens.
-- [ ] Gerenciar submenus baseados em `SubCommands`.
-- [ ] Gerenciar submenus baseados em `ExtendedSubCommandsKey`.
-- [ ] Adicionar, editar e remover subitens.
-- [ ] Reordenar subitens e inserir separadores.
-- [ ] Gerenciar referências compartilhadas sem confundir exclusão da referência com exclusão do comando.
-- [ ] Disponibilizar gerenciamento do `CommandStore`.
+- [ ] Open and list child entries.
+- [ ] Manage `SubCommands` submenus.
+- [ ] Manage `ExtendedSubCommandsKey` submenus.
+- [ ] Add, edit, and remove child entries.
+- [ ] Reorder child entries and insert separators.
+- [ ] Manage shared references, distinguishing reference removal from command deletion.
+- [ ] Provide `CommandStore` management.
 
-## Etapa 4 — Menus especiais mais usados
+## Step 4 — Common special menus
 
-O botão “Novo item” atual cria comandos shell; ele não gerencia o submenu “Novo” do Windows.
+The current New Item button creates shell commands; it does not manage the Windows New submenu.
 
-- [ ] Gerenciar o submenu **Novo** (`ShellNew`), incluindo modelos de arquivos.
-- [ ] Gerenciar **Enviar para**, incluindo criação e edição de atalhos.
-- [ ] Gerenciar **Abrir com**.
+- [ ] Manage the **New** submenu (`ShellNew`), including file templates.
+- [ ] Manage **Send to**, including shortcut creation and editing.
+- [ ] Manage **Open with**.
 
-## Etapa 5 — Tipos de arquivos e análise
+## Step 5 — File types and analysis
 
-- [ ] Categoria para atalhos `.lnk`.
-- [ ] Categoria para executáveis `.exe`.
-- [ ] Categoria para atalhos UWP.
-- [ ] Categoria para tipos desconhecidos.
-- [ ] Selecionar extensão personalizada e carregar suas associações.
-- [ ] Gerenciar menus por tipo percebido (`PerceivedType`).
-- [ ] Gerenciar menus por tipo de diretório.
-- [ ] Analisar menus associados a um arquivo ou pasta selecionado.
-- [ ] Aceitar arrastar arquivo/pasta para análise.
-- [ ] Carregar um caminho personalizado do Registro.
+- [ ] Add a category for `.lnk` shortcuts.
+- [ ] Add a category for `.exe` executables.
+- [ ] Add a category for UWP shortcuts.
+- [ ] Add a category for unknown file types.
+- [ ] Select a custom extension and load its associations.
+- [ ] Manage menus by perceived type (`PerceivedType`).
+- [ ] Manage menus by directory type.
+- [ ] Analyze menus associated with a selected file or folder.
+- [ ] Accept files/folders dropped into the application for analysis.
+- [ ] Load a custom registry path.
 
-## Etapa 6 — Regras e extensões avançadas
+## Step 6 — Advanced rules and extensions
 
-- [ ] Gerenciar handlers de arrastar e soltar (`DragDropHandlers` e seus equivalentes desativados).
-- [ ] Gerenciar extensões bloqueadas por GUID.
-- [ ] Identificar extensões usando dicionários de informações de GUIDs.
-- [ ] Carregar itens/regras UWP não cobertos pela enumeração shell/ShellEx básica.
-- [ ] Incluir regras especiais das categorias existentes: personalização de pastas, unidades de rede e propriedades da lixeira.
-- [ ] Oferecer catálogo de menus predefinidos para adicionar.
-- [ ] Oferecer editor de regras avançadas baseado em dicionários.
-- [ ] Revisar tratamento de permissões em chaves protegidas; o original tinha suporte relacionado a TrustedInstaller. Definir uma abordagem segura antes de portar esse comportamento.
-- [ ] Completar atributos de entradas, incluindo exibir como desativada quando oculta, quando aplicável.
+- [ ] Manage drag-and-drop handlers (`DragDropHandlers` and their disabled counterparts).
+- [ ] Manage extensions blocked by GUID.
+- [ ] Identify extensions using GUID information dictionaries.
+- [ ] Load UWP entries/rules not covered by basic shell/ShellEx enumeration.
+- [ ] Include special rules for existing categories: folder customization, network drives, and recycle bin properties.
+- [ ] Provide a catalog of predefined menus to add.
+- [ ] Provide a dictionary-based advanced rule editor.
+- [ ] Review permissions handling for protected keys; the original included TrustedInstaller-related support. Define a safe approach before porting this behavior.
+- [ ] Complete entry attributes, including showing hidden entries as disabled where applicable.
 
-## Etapa 7 — Outros módulos
+## Step 7 — Other modules
 
-- [ ] Gerenciar menu **Win+X**, grupos, atalhos e ordenação.
-- [ ] Avaliar se vale portar menus do **Internet Explorer** — recurso legado, não prioritário.
+- [ ] Manage the **Win+X** menu, groups, shortcuts, and ordering.
+- [ ] Evaluate whether to port **Internet Explorer** menus — a low-priority legacy feature.
 
-## Etapa 8 — Configurações e manutenção
+## Step 8 — Settings and maintenance
 
-- [ ] Opção para ocultar entradas desativadas.
-- [ ] Opção para manter a janela no topo.
-- [ ] Opção para mostrar/ocultar caminhos de arquivos.
-- [ ] Configurar abertura de novas instâncias do Regedit/Explorer.
-- [ ] Configurar mecanismo de pesquisa na web.
-- [ ] Configurações específicas do CommandStore e Win+X, após implementar esses módulos.
-- [ ] Atualização do programa.
-- [ ] Gerenciamento e atualização de dicionários.
-- [ ] Avaliar suporte aos demais idiomas presentes no original.
+- [ ] Add an option to hide disabled entries.
+- [ ] Add an always-on-top option.
+- [ ] Add an option to show/hide file paths.
+- [ ] Configure opening new Registry Editor/File Explorer instances.
+- [ ] Configure the web search engine.
+- [ ] Add CommandStore and Win+X settings after implementing those modules.
+- [ ] Add application updates.
+- [ ] Add dictionary management and updates.
+- [ ] Evaluate support for the other languages available in the original.
 
-## Referências da comparação
+## Comparison references
 
-Na codebase antiga, os principais módulos eram:
+The main modules in the former codebase were:
 
-- `Controls/ShellList.cs`, `ShellItem.cs`, `ShellExItem.cs`: categorias, operações e proteção.
-- `Controls/ShellSubMenuDialog.cs`, `ShellStoreDialog.cs`: submenus e comandos compartilhados.
-- `Controls/ShellNewList.cs`, `ShellNewItem.cs`: menu Novo.
-- `Controls/SendToList.cs`, `OpenWithList.cs`, `WinXList.cs`: menus especiais.
-- `Controls/EnhanceMenusList.cs`, `DetailedEditList.cs`: catálogo e regras avançadas.
-- `Controls/GuidBlockedList.cs`, `IEList.cs`: bloqueios e menus legados.
-- `Controls/Interfaces/`: exportação, navegação no Registro, arquivos e pesquisa.
-- `Controls/AppSettingBox.cs`, `ExplorerRestarter.cs`: configurações e reinício do Explorer.
-- `Methods/GuidInfo.cs`, `UwpHelper.cs`, `Updater.cs`, `WinXHasher.cs`: serviços auxiliares.
-- `Properties/Resources/Texts/`: dicionários de GUIDs, regras e itens UWP.
-- `Properties/Resources/ShellNew/`: modelos de arquivos.
+- `Controls/ShellList.cs`, `ShellItem.cs`, `ShellExItem.cs`: categories, operations, and protection.
+- `Controls/ShellSubMenuDialog.cs`, `ShellStoreDialog.cs`: submenus and shared commands.
+- `Controls/ShellNewList.cs`, `ShellNewItem.cs`: the New submenu.
+- `Controls/SendToList.cs`, `OpenWithList.cs`, `WinXList.cs`: special menus.
+- `Controls/EnhanceMenusList.cs`, `DetailedEditList.cs`: catalog and advanced rules.
+- `Controls/GuidBlockedList.cs`, `IEList.cs`: blocking and legacy menus.
+- `Controls/Interfaces/`: export, registry navigation, files, and search.
+- `Controls/AppSettingBox.cs`, `ExplorerRestarter.cs`: settings and Explorer restart.
+- `Methods/GuidInfo.cs`, `UwpHelper.cs`, `Updater.cs`, `WinXHasher.cs`: supporting services.
+- `Properties/Resources/Texts/`: GUID, rule, and UWP entry dictionaries.
+- `Properties/Resources/ShellNew/`: file templates.
 
-Esses caminhos são referências históricas; a pasta antiga foi removida a pedido. Para futuras adaptações de código ou recursos do original, recuperar a fonte e respeitar sua licença.
+These paths are historical references; the legacy folder was removed as requested. Retrieve the original source and respect its license when adapting its code or resources in the future.
