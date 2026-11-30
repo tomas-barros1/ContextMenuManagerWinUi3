@@ -30,7 +30,7 @@
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Center"
                 Click="OnNew">
-                <FontIcon Glyph="&#xE710;" />
+                <SymbolIcon Symbol="Add" />
             </Button>
 
             <AutoSuggestBox
@@ -48,7 +48,7 @@
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Center"
                 Click="OnRefresh">
-                <FontIcon Glyph="&#xE72C;" />
+                <SymbolIcon Symbol="Refresh" />
             </Button>
         </Grid>
 
