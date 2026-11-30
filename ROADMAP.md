@@ -22,7 +22,7 @@ Vamos implementar e validar uma etapa por vez. Marcar como concluído somente ap
 
 ## Etapa 2 — Backup e ferramentas de inspeção
 
-- [ ] Exportar entradas do Registro para `.reg`.
+- [x] Exportar entradas shell e ShellEx para `.reg` pelo botão dedicado da lista. Exportação nativa via `reg.exe`, com arquivo temporário e preservação do destino em caso de falha. Cinco testes de integração aprovados; seletor de arquivo e diálogo ainda precisam de validação manual.
 - [ ] Backup automático antes de operações destrutivas.
 - [ ] Acesso à pasta de backups.
 - [ ] Abrir a entrada selecionada no Regedit.

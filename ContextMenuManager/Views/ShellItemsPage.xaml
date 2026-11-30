@@ -66,6 +66,7 @@
                             <ColumnDefinition Width="40" />
                             <ColumnDefinition Width="40" />
                             <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="40" />
                         </Grid.ColumnDefinitions>
 
                         <Image
@@ -177,8 +178,17 @@
                         </Button>
 
                         <Button
-                            x:Uid="DeleteButton"
+                            x:Uid="ExportRegistryButton"
                             Grid.Column="4"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Center"
+                            Click="OnExportRegistry">
+                            <FontIcon Glyph="&#xE74E;" FontSize="14" />
+                        </Button>
+
+                        <Button
+                            x:Uid="DeleteButton"
+                            Grid.Column="5"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Center"
                             Click="OnDelete">

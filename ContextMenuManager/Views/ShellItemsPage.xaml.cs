@@ -126,6 +126,39 @@ public sealed partial class ShellItemsPage : Page
         }
     }
 
+    private async void OnExportRegistry(object sender, RoutedEventArgs e)
+    {
+        if (GetItem(sender) is not { } item) return;
+
+        try
+        {
+            FileSavePicker picker = new()
+            {
+                SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+                SuggestedFileName = "ContextMenuManager-backup",
+            };
+            picker.FileTypeChoices.Add("Registry (*.reg)", new List<string> { ".reg" });
+            WinRT.Interop.InitializeWithWindow.Initialize(picker,
+                WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+            StorageFile? file = await picker.PickSaveFileAsync();
+            if (file == null) return;
+
+            await RegistryExport.ExportAsync(item.RegPath, file.Path);
+            ContentDialog dialog = new()
+            {
+                XamlRoot = XamlRoot,
+                Title = Loc.Get("ExportRegistrySuccessTitle"),
+                Content = file.Path,
+                CloseButtonText = Loc.Get("OK"),
+            };
+            await dialog.ShowAsync();
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+        }
+    }
+
     private async void OnDelete(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: ShellEntry item }) return;

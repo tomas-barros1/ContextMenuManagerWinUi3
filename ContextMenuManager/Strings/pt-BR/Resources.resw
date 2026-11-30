@@ -254,4 +254,13 @@
   <data name="ProtectedEntryMessage" xml:space="preserve">
     <value>Esta entrada é essencial para abrir arquivos, pastas ou atalhos e está protegida contra desativação e exclusão. A proteção pode ser desligada nas Configurações, por sua conta e risco.</value>
   </data>
+  <data name="ExportRegistryButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Exportar entrada para .reg</value>
+  </data>
+  <data name="ExportRegistryButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Exportar entrada para .reg</value>
+  </data>
+  <data name="ExportRegistrySuccessTitle" xml:space="preserve">
+    <value>Entrada exportada</value>
+  </data>
 </root>

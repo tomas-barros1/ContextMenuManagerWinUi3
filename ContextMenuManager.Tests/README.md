@@ -32,3 +32,15 @@ A política é aplicada no modelo antes de desativar ou excluir. Ainda é necess
 validar manualmente a interface: persistência da opção em Configurações, mensagens
 de bloqueio e restauração visual do checkbox após uma operação recusada.
 Não testar exclusão de entradas essenciais reais.
+
+## Exportação do Registro
+
+Cinco testes executam o `reg.exe` do Windows contra chaves exclusivas em HKCU e
+arquivos temporários. Verificam Unicode, tipos de valores, subchaves, substituição
+bem-sucedida, preservação do arquivo anterior quando a chave não existe e falha
+com diretório de destino inexistente. Chaves e arquivos são removidos ao final.
+Nenhum arquivo `.reg` é importado.
+
+Validação manual pendente: exportar uma entrada shell e uma ShellEx pela interface,
+cancelar o seletor e confirmar a mensagem/caminho após salvar. Importar um `.reg`
+faz uma mesclagem no Registro; não constitui restauração completa de estado.
