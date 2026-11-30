@@ -41,11 +41,53 @@ public static class ShellSubmenuLoader
         return entries;
     }
 
+    public static IReadOnlyList<ShellSubmenuEntry> LoadCommandStore()
+    {
+        using Microsoft.Win32.RegistryKey? key = RegistryEx.GetRegistryKey(CommandStorePath);
+        if (key == null) return Array.Empty<ShellSubmenuEntry>();
+
+        return key.GetSubKeyNames()
+            .Select(id => LoadEntry($@"{CommandStorePath}\{id}", isSharedReference: true, id))
+            .OrderBy(entry => entry.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ToArray();
+    }
+
+    public static async Task UpdateSubCommandsReferencesAsync(
+        string parentPath, IEnumerable<string> commandIds, string? backupDirectory = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(parentPath);
+        ArgumentNullException.ThrowIfNull(commandIds);
+
+        string[] ids = commandIds.Select(ValidateCommandId)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        string? previous = RegistryEx.GetValue(parentPath, "SubCommands")?.ToString();
+        string? updated = ids.Length == 0 ? null : string.Join(';', ids);
+        if (string.Equals(previous, updated, StringComparison.Ordinal)) return;
+
+        await RegistryBackup.ExecuteAsync(new[] { parentPath },
+            backupDirectory ?? RegistryBackup.DefaultDirectory,
+            "submenu reference change",
+            () =>
+            {
+                if (updated == null) RegistryEx.DeleteValue(parentPath, "SubCommands");
+                else RegistryEx.SetValue(parentPath, "SubCommands", updated);
+            });
+    }
+
     public static IReadOnlyList<string> ParseCommandIds(string? value) =>
         (value ?? string.Empty)
             .Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Where(IsSafeCommandId)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
+
+    public static string SerializeCommandIds(IEnumerable<string> commandIds)
+    {
+        ArgumentNullException.ThrowIfNull(commandIds);
+        return string.Join(';', commandIds.Select(ValidateCommandId)
+            .Distinct(StringComparer.OrdinalIgnoreCase));
+    }
 
     public static string ResolveExtendedSubCommandsPath(string value)
     {
@@ -71,4 +113,20 @@ public static class ShellSubmenuLoader
         string command = RegistryEx.GetValue(commandPath, "")?.ToString() ?? string.Empty;
         return new ShellSubmenuEntry(title, path, command, isSharedReference);
     }
+
+    private static string ValidateCommandId(string? commandId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(commandId);
+        string normalized = commandId.Trim();
+        if (!IsSafeCommandId(normalized))
+        {
+            throw new ArgumentException("CommandStore references must be single registry key names.", nameof(commandId));
+        }
+        return normalized;
+    }
+
+    private static bool IsSafeCommandId(string commandId) =>
+        commandId.Length > 0
+        && commandId.IndexOfAny(new[] { '\\', '/', ';', '\0' }) < 0
+        && commandId is not ("." or "..");
 }

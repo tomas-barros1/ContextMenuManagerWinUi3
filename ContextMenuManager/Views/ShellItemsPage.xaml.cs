@@ -196,6 +196,12 @@ public sealed partial class ShellItemsPage : Page
 
         try
         {
+            if (RegistryEx.GetValue(item.RegPath, "SubCommands") != null)
+            {
+                await ShowSubCommandsManagerAsync(item);
+                return;
+            }
+
             IReadOnlyList<ShellSubmenuEntry> children = ShellSubmenuLoader.Load(item.RegPath, item.IsShellEx);
             StackPanel content = new() { Spacing = 12 };
             if (children.Count == 0)
@@ -237,6 +243,107 @@ public sealed partial class ShellItemsPage : Page
         {
             await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
         }
+    }
+
+    private async Task ShowSubCommandsManagerAsync(ShellEntry item)
+    {
+        ComboBox commandPicker = new() { MinWidth = 320, PlaceholderText = Loc.Get("SubmenuChooseCommand") };
+        Button addButton = new() { Content = Loc.Get("SubmenuAddReference"), IsEnabled = false };
+        ListView referenceList = new() { MaxHeight = 320, SelectionMode = ListViewSelectionMode.None };
+        TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
+        StackPanel content = new() { Spacing = 12 };
+        content.Children.Add(new TextBlock { Text = Loc.Get("SubmenuReferenceDescription"), TextWrapping = TextWrapping.Wrap });
+        content.Children.Add(commandPicker);
+        content.Children.Add(addButton);
+        content.Children.Add(referenceList);
+        content.Children.Add(message);
+
+        IReadOnlyList<ShellSubmenuEntry> catalog = ShellSubmenuLoader.LoadCommandStore();
+        void Refresh()
+        {
+            IReadOnlyList<string> currentIds = ShellSubmenuLoader.ParseCommandIds(
+                RegistryEx.GetValue(item.RegPath, "SubCommands")?.ToString());
+            Dictionary<string, ShellSubmenuEntry> resolved = ShellSubmenuLoader.Load(item.RegPath, false)
+                .Where(candidate => candidate.IsSharedReference)
+                .ToDictionary(candidate => RegistryEx.GetKeyName(candidate.RegistryPath),
+                    StringComparer.OrdinalIgnoreCase);
+            referenceList.Items.Clear();
+            foreach (string id in currentIds)
+            {
+                ShellSubmenuEntry entry = resolved.TryGetValue(id, out ShellSubmenuEntry? resolvedEntry)
+                    && resolvedEntry != null
+                    ? resolvedEntry
+                    : new ShellSubmenuEntry(id, id, string.Empty, true);
+
+                Grid row = new() { ColumnSpacing = 12 };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                StackPanel details = new() { Spacing = 2 };
+                details.Children.Add(new TextBlock { Text = entry.Title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+                details.Children.Add(new TextBlock
+                {
+                    Text = entry.Command.Length > 0 ? entry.Command : id,
+                    FontSize = 12,
+                    TextWrapping = TextWrapping.Wrap,
+                });
+                row.Children.Add(details);
+                Button removeButton = new() { Content = Loc.Get("SubmenuRemoveReference") };
+                Grid.SetColumn(removeButton, 1);
+                row.Children.Add(removeButton);
+                removeButton.Click += async (_, _) =>
+                {
+                    try
+                    {
+                        await ShellSubmenuLoader.UpdateSubCommandsReferencesAsync(item.RegPath,
+                            currentIds.Where(current => !string.Equals(current, id, StringComparison.OrdinalIgnoreCase)));
+                        message.Text = string.Empty;
+                        Refresh();
+                    }
+                    catch (Exception ex)
+                    {
+                        message.Text = Loc.Format("OperationFailed", ex.Message);
+                    }
+                };
+                referenceList.Items.Add(row);
+            }
+
+            commandPicker.ItemsSource = catalog
+                .Where(entry => !currentIds.Contains(RegistryEx.GetKeyName(entry.RegistryPath), StringComparer.OrdinalIgnoreCase))
+                .ToArray();
+            addButton.IsEnabled = commandPicker.Items.Count > 0;
+        }
+
+        commandPicker.DisplayMemberPath = nameof(ShellSubmenuEntry.Title);
+        commandPicker.SelectionChanged += (_, _) => addButton.IsEnabled = commandPicker.SelectedItem is ShellSubmenuEntry;
+        addButton.Click += async (_, _) =>
+        {
+            if (commandPicker.SelectedItem is not ShellSubmenuEntry selected) return;
+            try
+            {
+                string id = RegistryEx.GetKeyName(selected.RegistryPath);
+                IReadOnlyList<string> current = ShellSubmenuLoader.ParseCommandIds(
+                    RegistryEx.GetValue(item.RegPath, "SubCommands")?.ToString());
+                await ShellSubmenuLoader.UpdateSubCommandsReferencesAsync(item.RegPath, current.Append(id));
+                message.Text = string.Empty;
+                Refresh();
+            }
+            catch (Exception ex)
+            {
+                message.Text = Loc.Format("OperationFailed", ex.Message);
+            }
+        };
+
+        if (catalog.Count == 0) message.Text = Loc.Get("SubmenuCommandStoreEmpty");
+        Refresh();
+        ContentDialog dialog = new()
+        {
+            XamlRoot = XamlRoot,
+            Title = Loc.Format("SubmenuTitle", item.Title),
+            Content = content,
+            CloseButtonText = Loc.Get("OK"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        await dialog.ShowAsync();
     }
 
     private async void OnExportRegistry(object sender, RoutedEventArgs e)

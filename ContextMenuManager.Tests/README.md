@@ -128,3 +128,10 @@ paths. These tests do not read or modify Windows command registrations.
 Pending manual validation: open a submenu that uses `SubCommands` and one that
 uses `ExtendedSubCommandsKey`; verify child names and commands appear, missing
 references show an empty-state message, and no registry values change.
+
+`SubCommands` management adds references to existing `CommandStore` entries and
+removes references from the parent list. Every change backs up the parent entry
+first; a failed backup leaves the reference list untouched. Eighteen tests cover
+ID parsing/serialization, path validation, and that backup failure behavior.
+Manual validation remains required: add and remove a disposable reference and
+confirm that the shared `CommandStore` key remains unchanged.

@@ -305,4 +305,19 @@
   <data name="SubmenuEmpty" xml:space="preserve">
     <value>No child entries were found. The submenu may refer to commands that are not registered on this system.</value>
   </data>
+  <data name="SubmenuChooseCommand" xml:space="preserve">
+    <value>Choose a CommandStore command</value>
+  </data>
+  <data name="SubmenuAddReference" xml:space="preserve">
+    <value>Add reference</value>
+  </data>
+  <data name="SubmenuRemoveReference" xml:space="preserve">
+    <value>Remove reference</value>
+  </data>
+  <data name="SubmenuReferenceDescription" xml:space="preserve">
+    <value>References point to shared CommandStore commands. Adding or removing a reference does not change the shared command itself.</value>
+  </data>
+  <data name="SubmenuCommandStoreEmpty" xml:space="preserve">
+    <value>No CommandStore commands are available on this system.</value>
+  </data>
 </root>

@@ -34,14 +34,14 @@ Implement and validate one step at a time. Each change must include tests and it
 
 ## Step 3 — Submenus and shared commands
 
-The application currently detects `SubCommands`/`ExtendedSubCommandsKey` and creates empty multi-item menus, but cannot edit their children. The submenu indicator has no action.
+The application detects `SubCommands`/`ExtendedSubCommandsKey`; it can inspect both and manage references to shared `CommandStore` commands, but cannot edit inline child entries yet.
 
 - [x] Open the submenu indicator and list children referenced by `SubCommands` (resolved under `CommandStore`) or `ExtendedSubCommandsKey`. Eleven tests cover reference parsing and path resolution; registry-backed UI behavior still needs manual validation.
-- [ ] Manage `SubCommands` submenus.
+- [x] Manage `SubCommands` references by adding existing `CommandStore` commands and removing references without deleting shared command definitions. Eighteen tests cover ID parsing/serialization, path validation, and backup failure preserving the old value; manual registry/UI validation remains pending.
 - [ ] Manage `ExtendedSubCommandsKey` submenus.
 - [ ] Add, edit, and remove child entries.
 - [ ] Reorder child entries and insert separators.
-- [ ] Manage shared references, distinguishing reference removal from command deletion.
+- [x] Distinguish shared reference removal from command deletion: removal updates only the parent `SubCommands` list and leaves `CommandStore` entries intact.
 - [ ] Provide `CommandStore` management.
 
 ## Step 4 — Common special menus
