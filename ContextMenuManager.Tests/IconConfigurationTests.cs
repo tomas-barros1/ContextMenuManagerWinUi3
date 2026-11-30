@@ -12,8 +12,8 @@ public sealed class IconConfigurationTests
     public void IconIsIncludedInBuildAndPublishOutput()
     {
         var project = XDocument.Load(Fixture("App.csproj"));
-        var icon = Assert.Single(project.Descendants("Content").Where(element =>
-            (string?)element.Attribute("Include") == @"Assets\ContextMenuManager.ico"));
+        var icon = Assert.Single(project.Descendants("Content"), element =>
+            (string?)element.Attribute("Include") == @"Assets\ContextMenuManager.ico");
         Assert.Equal("PreserveNewest", (string?)icon.Attribute("CopyToOutputDirectory"));
         Assert.Equal("PreserveNewest", (string?)icon.Attribute("CopyToPublishDirectory"));
         Assert.Equal(@"Assets\ContextMenuManager.ico", project.Descendants("ApplicationIcon").Single().Value);

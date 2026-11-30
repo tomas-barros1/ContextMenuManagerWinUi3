@@ -1,5 +1,17 @@
 # Regression tests
 
+## Window and toolbar icon checks
+
+Three configuration tests verify the ICO image ranges, build/publish asset copying,
+and the explicit `AppWindow.SetIcon` call. Two XAML contract tests verify that the
+Add and Refresh buttons have explicit 40px bounds, zero padding, and 16px vector
+icons instead of font glyphs. These checks do not validate rendered appearance.
+
+Manual checks: launch the newly built executable (not an older installed copy),
+verify the title bar/taskbar icon, and inspect Add/Refresh at 100%, 150%, and 200%
+display scaling in both themes. Check that both buttons still invoke their actions.
+The published output must contain `Assets/ContextMenuManager.ico`.
+
 Requires Windows and the .NET 11 SDK or later.
 
 ```powershell
