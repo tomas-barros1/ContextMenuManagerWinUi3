@@ -38,8 +38,8 @@ The application detects `SubCommands`/`ExtendedSubCommandsKey`; it can inspect b
 
 - [x] Open the submenu indicator and list children referenced by `SubCommands` (resolved under `CommandStore`) or `ExtendedSubCommandsKey`. Eleven tests cover reference parsing and path resolution; registry-backed UI behavior still needs manual validation.
 - [x] Manage `SubCommands` references by adding existing `CommandStore` commands and removing references without deleting shared command definitions. Eighteen tests cover ID parsing/serialization, path validation, and backup failure preserving the old value; manual registry/UI validation remains pending.
-- [ ] Manage `ExtendedSubCommandsKey` submenus.
-- [ ] Add, edit, and remove child entries.
+- [x] Manage `ExtendedSubCommandsKey` submenus with direct child entries and registry backups before mutations. Two integration tests cover CRUD and blocking changes when backups fail; manual registry/UI validation remains pending.
+- [x] Add, edit, and remove direct `ExtendedSubCommandsKey` child entries. `SubCommands` items remain shared references and their definitions are managed in the later `CommandStore` task.
 - [ ] Reorder child entries and insert separators.
 - [x] Distinguish shared reference removal from command deletion: removal updates only the parent `SubCommands` list and leaves `CommandStore` entries intact.
 - [ ] Provide `CommandStore` management.

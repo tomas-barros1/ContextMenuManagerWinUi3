@@ -201,6 +201,11 @@ public sealed partial class ShellItemsPage : Page
                 await ShowSubCommandsManagerAsync(item);
                 return;
             }
+            if (!string.IsNullOrWhiteSpace(RegistryEx.GetValue(item.RegPath, "ExtendedSubCommandsKey")?.ToString()))
+            {
+                await ShowExtendedSubCommandsManagerAsync(item);
+                return;
+            }
 
             IReadOnlyList<ShellSubmenuEntry> children = ShellSubmenuLoader.Load(item.RegPath, item.IsShellEx);
             StackPanel content = new() { Spacing = 12 };
@@ -334,6 +339,115 @@ public sealed partial class ShellItemsPage : Page
         };
 
         if (catalog.Count == 0) message.Text = Loc.Get("SubmenuCommandStoreEmpty");
+        Refresh();
+        ContentDialog dialog = new()
+        {
+            XamlRoot = XamlRoot,
+            Title = Loc.Format("SubmenuTitle", item.Title),
+            Content = content,
+            CloseButtonText = Loc.Get("OK"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        await dialog.ShowAsync();
+    }
+
+    private async Task ShowExtendedSubCommandsManagerAsync(ShellEntry item)
+    {
+        TextBox keyNameBox = new() { PlaceholderText = Loc.Get("SubmenuChildKeyName") };
+        TextBox titleBox = new() { PlaceholderText = Loc.Get("SubmenuChildTitle") };
+        TextBox commandBox = new() { PlaceholderText = Loc.Get("SubmenuChildCommand") };
+        Button addButton = new() { Content = Loc.Get("SubmenuAddChild") };
+        ListView childList = new() { MaxHeight = 340, SelectionMode = ListViewSelectionMode.None };
+        TextBlock message = new() { TextWrapping = TextWrapping.Wrap };
+        StackPanel content = new() { Spacing = 10 };
+        content.Children.Add(new TextBlock
+        {
+            Text = Loc.Get("SubmenuExtendedDescription"),
+            TextWrapping = TextWrapping.Wrap,
+        });
+        content.Children.Add(keyNameBox);
+        content.Children.Add(titleBox);
+        content.Children.Add(commandBox);
+        content.Children.Add(addButton);
+        content.Children.Add(childList);
+        content.Children.Add(message);
+
+        void Refresh()
+        {
+            childList.Items.Clear();
+            foreach (ShellSubmenuEntry child in ShellSubmenuLoader.Load(item.RegPath, false)
+                .Where(entry => !entry.IsSharedReference))
+            {
+                Grid row = new() { ColumnSpacing = 8 };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                StackPanel editFields = new() { Spacing = 4 };
+                editFields.Children.Add(new TextBlock
+                {
+                    Text = RegistryEx.GetKeyName(child.RegistryPath),
+                    FontSize = 12,
+                });
+                TextBox childTitleBox = new() { Text = child.Title, PlaceholderText = Loc.Get("SubmenuChildTitle") };
+                TextBox childCommandBox = new() { Text = child.Command, PlaceholderText = Loc.Get("SubmenuChildCommand") };
+                editFields.Children.Add(childTitleBox);
+                editFields.Children.Add(childCommandBox);
+                row.Children.Add(editFields);
+                StackPanel actions = new() { Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
+                Button saveButton = new() { Content = Loc.Get("SubmenuSaveChild") };
+                Button removeButton = new() { Content = Loc.Get("SubmenuDeleteChild") };
+                actions.Children.Add(saveButton);
+                actions.Children.Add(removeButton);
+                Grid.SetColumn(actions, 1);
+                row.Children.Add(actions);
+                saveButton.Click += async (_, _) =>
+                {
+                    try
+                    {
+                        await ShellSubmenuLoader.UpdateExtendedChildAsync(
+                            item.RegPath, RegistryEx.GetKeyName(child.RegistryPath), childTitleBox.Text, childCommandBox.Text);
+                        message.Text = string.Empty;
+                        Refresh();
+                    }
+                    catch (Exception ex)
+                    {
+                        message.Text = Loc.Format("OperationFailed", ex.Message);
+                    }
+                };
+                removeButton.Click += async (_, _) =>
+                {
+                    try
+                    {
+                        await ShellSubmenuLoader.DeleteExtendedChildAsync(item.RegPath, RegistryEx.GetKeyName(child.RegistryPath));
+                        message.Text = string.Empty;
+                        Refresh();
+                    }
+                    catch (Exception ex)
+                    {
+                        message.Text = Loc.Format("OperationFailed", ex.Message);
+                    }
+                };
+                childList.Items.Add(row);
+            }
+        }
+
+        addButton.Click += async (_, _) =>
+        {
+            try
+            {
+                await ShellSubmenuLoader.AddExtendedChildAsync(
+                    item.RegPath, keyNameBox.Text, titleBox.Text, commandBox.Text);
+                keyNameBox.Text = string.Empty;
+                titleBox.Text = string.Empty;
+                commandBox.Text = string.Empty;
+                message.Text = string.Empty;
+                Refresh();
+            }
+            catch (Exception ex)
+            {
+                message.Text = Loc.Format("OperationFailed", ex.Message);
+            }
+        };
+
         Refresh();
         ContentDialog dialog = new()
         {

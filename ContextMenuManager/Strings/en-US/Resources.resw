@@ -320,4 +320,25 @@
   <data name="SubmenuCommandStoreEmpty" xml:space="preserve">
     <value>No CommandStore commands are available on this system.</value>
   </data>
+  <data name="SubmenuExtendedDescription" xml:space="preserve">
+    <value>Add, edit, or remove entries stored under this ExtendedSubCommandsKey. Each change saves a registry backup first.</value>
+  </data>
+  <data name="SubmenuChildKeyName" xml:space="preserve">
+    <value>Registry key name (for example, OpenWith)</value>
+  </data>
+  <data name="SubmenuChildTitle" xml:space="preserve">
+    <value>Menu label</value>
+  </data>
+  <data name="SubmenuChildCommand" xml:space="preserve">
+    <value>Command line</value>
+  </data>
+  <data name="SubmenuAddChild" xml:space="preserve">
+    <value>Add submenu entry</value>
+  </data>
+  <data name="SubmenuSaveChild" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SubmenuDeleteChild" xml:space="preserve">
+    <value>Delete</value>
+  </data>
 </root>

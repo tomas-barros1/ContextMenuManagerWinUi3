@@ -41,6 +41,69 @@ public static class ShellSubmenuLoader
         return entries;
     }
 
+    public static string GetExtendedSubCommandsPath(string parentPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(parentPath);
+        string? value = RegistryEx.GetValue(parentPath, "ExtendedSubCommandsKey")?.ToString();
+        if (string.IsNullOrWhiteSpace(value))
+            throw new InvalidOperationException("The entry does not reference an ExtendedSubCommandsKey.");
+        return ResolveExtendedSubCommandsPath(value);
+    }
+
+    public static async Task AddExtendedChildAsync(string parentPath, string keyName,
+        string title, string command, string? backupDirectory = null)
+    {
+        string containerPath = GetExtendedSubCommandsPath(parentPath);
+        keyName = ValidateChildKeyName(keyName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentException.ThrowIfNullOrWhiteSpace(command);
+        string childPath = $@"{containerPath}\{keyName}";
+        using (RegistryEx.GetRegistryKey(containerPath) ?? throw new IOException($"Key not found: {containerPath}")) { }
+        using (Microsoft.Win32.RegistryKey? existing = RegistryEx.GetRegistryKey(childPath))
+        {
+            if (existing != null)
+            throw new InvalidOperationException($"An entry named '{keyName}' already exists.");
+        }
+
+        await RegistryBackup.ExecuteAsync(new[] { containerPath },
+            backupDirectory ?? RegistryBackup.DefaultDirectory, "submenu child addition", () =>
+            {
+                using Microsoft.Win32.RegistryKey parent = RegistryEx.GetRegistryKey(containerPath, writable: true)
+                    ?? throw new IOException($"Cannot open: {containerPath}");
+                using Microsoft.Win32.RegistryKey child = parent.CreateSubKey(keyName, writable: true);
+                child.SetValue("MUIVerb", title.Trim());
+                using Microsoft.Win32.RegistryKey childCommand = child.CreateSubKey("command", writable: true);
+                childCommand.SetValue(string.Empty, command.Trim());
+            });
+    }
+
+    public static async Task UpdateExtendedChildAsync(string parentPath, string keyName,
+        string title, string command, string? backupDirectory = null)
+    {
+        string containerPath = GetExtendedSubCommandsPath(parentPath);
+        keyName = ValidateChildKeyName(keyName);
+        string childPath = $@"{containerPath}\{keyName}";
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentException.ThrowIfNullOrWhiteSpace(command);
+        using (RegistryEx.GetRegistryKey(childPath) ?? throw new IOException($"Key not found: {childPath}")) { }
+
+        await RegistryBackup.ExecuteAsync(new[] { childPath },
+            backupDirectory ?? RegistryBackup.DefaultDirectory, "submenu child edit", () =>
+            {
+                RegistryEx.SetValue(childPath, "MUIVerb", title.Trim());
+                RegistryEx.SetValue($@"{childPath}\command", string.Empty, command.Trim());
+            });
+    }
+
+    public static async Task DeleteExtendedChildAsync(string parentPath, string keyName, string? backupDirectory = null)
+    {
+        string containerPath = GetExtendedSubCommandsPath(parentPath);
+        keyName = ValidateChildKeyName(keyName);
+        string childPath = $@"{containerPath}\{keyName}";
+        using (RegistryEx.GetRegistryKey(childPath) ?? throw new IOException($"Key not found: {childPath}")) { }
+        await RegistryBackup.DeleteAsync(new[] { childPath }, backupDirectory ?? RegistryBackup.DefaultDirectory);
+    }
+
     public static IReadOnlyList<ShellSubmenuEntry> LoadCommandStore()
     {
         using Microsoft.Win32.RegistryKey? key = RegistryEx.GetRegistryKey(CommandStorePath);
@@ -129,4 +192,13 @@ public static class ShellSubmenuLoader
         commandId.Length > 0
         && commandId.IndexOfAny(new[] { '\\', '/', ';', '\0' }) < 0
         && commandId is not ("." or "..");
+
+    private static string ValidateChildKeyName(string? keyName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(keyName);
+        string normalized = keyName.Trim();
+        if (!IsSafeCommandId(normalized))
+            throw new ArgumentException("Submenu child names must be single registry key names.", nameof(keyName));
+        return normalized;
+    }
 }

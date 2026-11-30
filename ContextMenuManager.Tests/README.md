@@ -131,7 +131,9 @@ references show an empty-state message, and no registry values change.
 
 `SubCommands` management adds references to existing `CommandStore` entries and
 removes references from the parent list. Every change backs up the parent entry
-first; a failed backup leaves the reference list untouched. Eighteen tests cover
-ID parsing/serialization, path validation, and that backup failure behavior.
-Manual validation remains required: add and remove a disposable reference and
-confirm that the shared `CommandStore` key remains unchanged.
+first; a failed backup leaves the reference list untouched. `ExtendedSubCommandsKey`
+children can be added, edited, and removed with their affected registry tree backed
+up before each change. Twenty tests cover ID parsing/serialization, path validation,
+CRUD backups, and backup failure behavior. Manual validation remains required: add,
+edit, and remove disposable child entries through the UI, inspect their backups, and
+confirm that shared `CommandStore` keys stay unchanged when references are removed.

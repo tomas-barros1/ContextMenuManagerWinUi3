@@ -68,4 +68,69 @@ public sealed class ShellSubmenuLoaderTests
             if (File.Exists(blocker)) File.Delete(blocker);
         }
     }
+
+    [Fact]
+    public async Task ExtendedChildAddEditAndDeleteBackUpEachAffectedTree()
+    {
+        string root = $@"HKEY_CURRENT_USER\Software\ContextMenuManager.Tests\{Guid.NewGuid():N}";
+        string parentPath = $@"{root}\Parent";
+        string containerPath = $@"{root}\Children";
+        string childPath = $@"{containerPath}\OpenWith";
+        string backupDirectory = Path.Combine(Path.GetTempPath(), $"ExtendedSubmenu-{Guid.NewGuid():N}");
+        try
+        {
+            using (RegistryEx.GetRegistryKey(parentPath, writable: true, create: true)!) { }
+            using (RegistryEx.GetRegistryKey(containerPath, writable: true, create: true)!) { }
+            RegistryEx.SetValue(parentPath, "ExtendedSubCommandsKey", containerPath);
+
+            await ShellSubmenuLoader.AddExtendedChildAsync(
+                parentPath, "OpenWith", "Open with test", "test.exe %1", backupDirectory);
+            Assert.Equal("Open with test", RegistryEx.GetValue(childPath, "MUIVerb"));
+            Assert.Equal("test.exe %1", RegistryEx.GetValue($@"{childPath}\command", ""));
+
+            await ShellSubmenuLoader.UpdateExtendedChildAsync(
+                parentPath, "OpenWith", "Updated title", "updated.exe %1", backupDirectory);
+            Assert.Equal("Updated title", RegistryEx.GetValue(childPath, "MUIVerb"));
+            Assert.Equal("updated.exe %1", RegistryEx.GetValue($@"{childPath}\command", ""));
+
+            await ShellSubmenuLoader.DeleteExtendedChildAsync(parentPath, "OpenWith", backupDirectory);
+            Assert.Null(RegistryEx.GetRegistryKey(childPath));
+            Assert.Equal(3, Directory.GetFiles(backupDirectory, "entry-1.reg", SearchOption.AllDirectories).Length);
+        }
+        finally
+        {
+            RegistryEx.DeleteKeyTree(root);
+            if (Directory.Exists(backupDirectory)) Directory.Delete(backupDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task FailedExtendedChildBackupLeavesExistingValuesUnchanged()
+    {
+        string root = $@"HKEY_CURRENT_USER\Software\ContextMenuManager.Tests\{Guid.NewGuid():N}";
+        string parentPath = $@"{root}\Parent";
+        string containerPath = $@"{root}\Children";
+        string childPath = $@"{containerPath}\OpenWith";
+        string blocker = Path.Combine(Path.GetTempPath(), $"ExtendedSubmenuBlock-{Guid.NewGuid():N}");
+        try
+        {
+            using (RegistryEx.GetRegistryKey(parentPath, writable: true, create: true)!) { }
+            using (RegistryEx.GetRegistryKey($@"{childPath}\command", writable: true, create: true)!) { }
+            RegistryEx.SetValue(parentPath, "ExtendedSubCommandsKey", containerPath);
+            RegistryEx.SetValue(childPath, "MUIVerb", "Original title");
+            RegistryEx.SetValue($@"{childPath}\command", "", "original.exe");
+            await File.WriteAllTextAsync(blocker, "not a directory");
+
+            await Assert.ThrowsAnyAsync<IOException>(() => ShellSubmenuLoader.UpdateExtendedChildAsync(
+                parentPath, "OpenWith", "Changed title", "changed.exe", blocker));
+
+            Assert.Equal("Original title", RegistryEx.GetValue(childPath, "MUIVerb"));
+            Assert.Equal("original.exe", RegistryEx.GetValue($@"{childPath}\command", ""));
+        }
+        finally
+        {
+            RegistryEx.DeleteKeyTree(root);
+            if (File.Exists(blocker)) File.Delete(blocker);
+        }
+    }
 }
