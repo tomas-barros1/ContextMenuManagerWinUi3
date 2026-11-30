@@ -95,3 +95,26 @@ available under the Edit entry submenu while ShellEx editing remains hidden.
 
 Registry navigation updates the current user's Registry Editor LastKey preference
 and launches a separate instance using `/m`. It does not modify the selected entry.
+
+## File properties and web search
+
+Seven properties tests check the native request's `properties` verb, owner window,
+flags, structure layout, and rejection of missing files/directories. No valid
+request is sent to the Windows shell during testing.
+
+Nine web-search tests check HTTPS, the fixed Google host, query encoding (including
+ampersands, fragments, quotes, and Unicode), optional handler GUIDs, and empty
+input. No browser is opened and no network request is made by these tests.
+
+Manual validation remains required: open file properties for shell and ShellEx
+entries, close the dialog, and verify missing-file errors. Search ordinary entries
+and ShellEx handlers and check the resulting query in the default browser. Clicking
+Search the web sends the displayed entry title and optional GUID to Google; file
+paths and commands are not separately added to the query. A title may itself
+contain identifying information. Search-provider settings are a later task.
+
+## Restart File Explorer
+
+Two tests cover stopping Explorer before starting it and not starting it if the stop step fails. The tests do not restart the current Windows shell.
+
+Pending manual validation: use Settings to restart Explorer, confirm the warning, and verify that the taskbar and Explorer return. Cancel once to verify no restart occurs.

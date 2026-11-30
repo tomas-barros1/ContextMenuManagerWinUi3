@@ -46,12 +46,17 @@ public static class EntryInspection
         using var process = Process.Start(startInfo);
     }
 
-    public static ProcessStartInfo CreateExplorerStartInfo(string? filePath)
+    internal static string RequireExistingFile(string? filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         string fullPath = Path.GetFullPath(filePath);
         if (!File.Exists(fullPath)) throw new FileNotFoundException("The associated file could not be found.", fullPath);
+        return fullPath;
+    }
 
+    public static ProcessStartInfo CreateExplorerStartInfo(string? filePath)
+    {
+        string fullPath = RequireExistingFile(filePath);
         return new ProcessStartInfo
         {
             FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),

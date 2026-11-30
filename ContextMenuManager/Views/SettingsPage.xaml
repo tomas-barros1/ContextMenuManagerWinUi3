@@ -22,6 +22,7 @@
             <TextBlock x:Uid="ProtectionDescription" TextWrapping="Wrap" />
 
             <Button x:Uid="OpenBackupFolderButton" Click="OnOpenBackupFolder" />
+            <Button x:Uid="RestartExplorerButton" Click="OnRestartExplorer" />
 
             <TextBlock x:Uid="AboutHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
             <TextBlock

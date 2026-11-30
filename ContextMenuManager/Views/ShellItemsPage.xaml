@@ -113,6 +113,8 @@
                                 <MenuFlyout>
                                     <MenuFlyoutItem x:Uid="MenuOpenRegistry" Click="OnOpenRegistry" />
                                     <MenuFlyoutItem x:Uid="MenuShowFile" Click="OnShowFile" />
+                                    <MenuFlyoutItem x:Uid="MenuFileProperties" Click="OnFileProperties" />
+                                    <MenuFlyoutItem x:Uid="MenuWebSearch" Click="OnWebSearch" />
                                     <MenuFlyoutSubItem x:Uid="MenuEditEntry" Visibility="{x:Bind EditMenuVisibility, Mode=OneWay}">
                                     <MenuFlyoutItem x:Uid="MenuRename" Click="OnRename">
                                         <MenuFlyoutItem.Icon>

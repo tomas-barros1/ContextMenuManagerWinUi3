@@ -281,4 +281,19 @@
   <data name="AssociatedFileUnavailable" xml:space="preserve">
     <value>No associated executable or DLL could be found for this entry.</value>
   </data>
+  <data name="MenuFileProperties.Text" xml:space="preserve">
+    <value>File properties</value>
+  </data>
+  <data name="MenuWebSearch.Text" xml:space="preserve">
+    <value>Search the web (Google)</value>
+  </data>
+  <data name="RestartExplorerButton.Content" xml:space="preserve">
+    <value>Reiniciar o Explorador de Arquivos</value>
+  </data>
+  <data name="RestartExplorerTitle" xml:space="preserve">
+    <value>Reiniciar o Explorador de Arquivos?</value>
+  </data>
+  <data name="RestartExplorerConfirmation" xml:space="preserve">
+    <value>Todas as janelas do Explorador de Arquivos e a barra de tarefas fecharão por alguns instantes e serão reiniciadas. Continuar?</value>
+  </data>
 </root>

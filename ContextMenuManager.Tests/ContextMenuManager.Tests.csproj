@@ -14,6 +14,9 @@
   <!-- Compile the production services without starting the WinUI application. -->
   <ItemGroup>
     <Compile Include="../ContextMenuManager/Services/ShellEntryProtection.cs" Link="Services/ShellEntryProtection.cs" />
+    <Compile Include="../ContextMenuManager/Services/FileProperties.cs" Link="Services/FileProperties.cs" />
+    <Compile Include="../ContextMenuManager/Services/EntryWebSearch.cs" Link="Services/EntryWebSearch.cs" />
+    <Compile Include="../ContextMenuManager/Services/ExplorerRestarter.cs" Link="Services/ExplorerRestarter.cs" />
     <Compile Include="../ContextMenuManager/Services/EntryInspection.cs" Link="Services/EntryInspection.cs" />
     <Compile Include="../ContextMenuManager/Services/RegistryBackup.cs" Link="Services/RegistryBackup.cs" />
     <Compile Include="../ContextMenuManager/Services/RegistryExport.cs" Link="Services/RegistryExport.cs" />

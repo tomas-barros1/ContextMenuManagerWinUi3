@@ -28,9 +28,9 @@ Implement and validate one step at a time. Each change must include tests and it
 - [x] Provide access to the backup folder from Settings. Manual Explorer launch validation remains pending.
 - [x] Open the selected entry in Registry Editor through the More menu, for shell and ShellEx entries. Normalizes hive names, checks key existence, and uses LastKey with a separate Regedit instance. Actual window navigation requires manual validation.
 - [x] Show the associated executable/DLL in File Explorer without executing it. Missing files produce an error. Path validation and Explorer launch arguments are covered by tests; actual selection requires manual validation.
-- [ ] Open the associated file's properties.
-- [ ] Search the web for information about an entry.
-- [ ] Restart File Explorer from the UI, with confirmation.
+- [x] Open the associated file's native properties dialog through the More menu using the `properties` shell verb. Seven tests cover request construction, native structure layout, and invalid paths; actual dialog display requires manual validation.
+- [x] Search the web from the More menu using Google and the default browser. Queries include the entry title and, for ShellEx, its GUID when available. Nine tests cover encoding and query construction; browser launching requires manual validation. Configurable providers remain in Step 8.
+- [x] Restart File Explorer from Settings with a confirmation explaining that Explorer windows and the taskbar will close briefly. Two tests cover stop/start order and failure handling; manual restart validation remains pending.
 
 ## Step 3 — Submenus and shared commands
 

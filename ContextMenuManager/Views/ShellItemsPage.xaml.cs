@@ -161,6 +161,35 @@ public sealed partial class ShellItemsPage : Page
         }
     }
 
+    private async void OnFileProperties(object sender, RoutedEventArgs e)
+    {
+        if (GetItem(sender) is not { } item) return;
+        try
+        {
+            string? filePath = item.ItemFilePath;
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new FileNotFoundException(Loc.Get("AssociatedFileUnavailable"));
+            FileProperties.Show(filePath, WinRT.Interop.WindowNative.GetWindowHandle(App.MainWindow));
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+        }
+    }
+
+    private async void OnWebSearch(object sender, RoutedEventArgs e)
+    {
+        if (GetItem(sender) is not { } item) return;
+        try
+        {
+            EntryWebSearch.Open(item.Title, item.IsShellEx ? item.Guid : Guid.Empty);
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+        }
+    }
+
     private async void OnExportRegistry(object sender, RoutedEventArgs e)
     {
         if (GetItem(sender) is not { } item) return;

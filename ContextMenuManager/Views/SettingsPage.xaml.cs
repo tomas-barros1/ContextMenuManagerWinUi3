@@ -69,6 +69,37 @@ public sealed partial class SettingsPage : Page
         }
     }
 
+    private async void OnRestartExplorer(object sender, RoutedEventArgs e)
+    {
+        ContentDialog confirmation = new()
+        {
+            XamlRoot = XamlRoot,
+            Title = Loc.Get("RestartExplorerTitle"),
+            Content = Loc.Get("RestartExplorerConfirmation"),
+            PrimaryButtonText = Loc.Get("RestartExplorerButton.Content"),
+            CloseButtonText = Loc.Get("Cancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+
+        if (await confirmation.ShowAsync() != ContentDialogResult.Primary) return;
+
+        try
+        {
+            ExplorerRestarter.Restart();
+        }
+        catch (Exception ex)
+        {
+            ContentDialog error = new()
+            {
+                XamlRoot = XamlRoot,
+                Title = Loc.Get("ErrorTitle"),
+                Content = Loc.Format("OperationFailed", ex.Message),
+                CloseButtonText = Loc.Get("OK"),
+            };
+            await error.ShowAsync();
+        }
+    }
+
     private void OnLanguageChanged(object sender, SelectionChangedEventArgs e)
     {
         if (LanguageCombo.SelectedItem is not LanguageOption option) return;
