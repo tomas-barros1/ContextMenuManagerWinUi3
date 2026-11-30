@@ -118,3 +118,13 @@ contain identifying information. Search-provider settings are a later task.
 Two tests cover stopping Explorer before starting it and not starting it if the stop step fails. The tests do not restart the current Windows shell.
 
 Pending manual validation: use Settings to restart Explorer, confirm the warning, and verify that the taskbar and Explorer return. Cancel once to verify no restart occurs.
+
+## Shell submenus
+
+Eleven tests cover semicolon-delimited `SubCommands` identifiers, duplicate and
+empty references, relative `ExtendedSubCommandsKey` paths, and hive-qualified
+paths. These tests do not read or modify Windows command registrations.
+
+Pending manual validation: open a submenu that uses `SubCommands` and one that
+uses `ExtendedSubCommandsKey`; verify child names and commands appear, missing
+references show an empty-state message, and no registry values change.

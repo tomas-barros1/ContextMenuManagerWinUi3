@@ -296,4 +296,13 @@
   <data name="RestartExplorerConfirmation" xml:space="preserve">
     <value>Todas as janelas do Explorador de Arquivos e a barra de tarefas fecharão por alguns instantes e serão reiniciadas. Continuar?</value>
   </data>
+  <data name="OpenSubmenuButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Abrir itens do submenu</value>
+  </data>
+  <data name="SubmenuTitle" xml:space="preserve">
+    <value>Submenu: {0}</value>
+  </data>
+  <data name="SubmenuEmpty" xml:space="preserve">
+    <value>Nenhuma entrada filha foi encontrada. O submenu pode apontar para comandos não registrados neste sistema.</value>
+  </data>
 </root>

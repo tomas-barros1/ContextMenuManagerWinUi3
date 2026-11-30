@@ -296,4 +296,13 @@
   <data name="RestartExplorerConfirmation" xml:space="preserve">
     <value>All File Explorer windows and the taskbar will close briefly and then restart. Continue?</value>
   </data>
+  <data name="OpenSubmenuButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Open submenu entries</value>
+  </data>
+  <data name="SubmenuTitle" xml:space="preserve">
+    <value>Submenu: {0}</value>
+  </data>
+  <data name="SubmenuEmpty" xml:space="preserve">
+    <value>No child entries were found. The submenu may refer to commands that are not registered on this system.</value>
+  </data>
 </root>

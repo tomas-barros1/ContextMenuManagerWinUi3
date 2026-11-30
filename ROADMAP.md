@@ -36,7 +36,7 @@ Implement and validate one step at a time. Each change must include tests and it
 
 The application currently detects `SubCommands`/`ExtendedSubCommandsKey` and creates empty multi-item menus, but cannot edit their children. The submenu indicator has no action.
 
-- [ ] Open and list child entries.
+- [x] Open the submenu indicator and list children referenced by `SubCommands` (resolved under `CommandStore`) or `ExtendedSubCommandsKey`. Eleven tests cover reference parsing and path resolution; registry-backed UI behavior still needs manual validation.
 - [ ] Manage `SubCommands` submenus.
 - [ ] Manage `ExtendedSubCommandsKey` submenus.
 - [ ] Add, edit, and remove child entries.

@@ -190,6 +190,55 @@ public sealed partial class ShellItemsPage : Page
         }
     }
 
+    private async void OnOpenSubmenu(object sender, RoutedEventArgs e)
+    {
+        if (GetItem(sender) is not { } item) return;
+
+        try
+        {
+            IReadOnlyList<ShellSubmenuEntry> children = ShellSubmenuLoader.Load(item.RegPath, item.IsShellEx);
+            StackPanel content = new() { Spacing = 12 };
+            if (children.Count == 0)
+            {
+                content.Children.Add(new TextBlock
+                {
+                    Text = Loc.Get("SubmenuEmpty"),
+                    TextWrapping = TextWrapping.Wrap,
+                });
+            }
+            else
+            {
+                ListView list = new() { MaxHeight = 420, SelectionMode = ListViewSelectionMode.None };
+                foreach (ShellSubmenuEntry child in children)
+                {
+                    StackPanel row = new() { Spacing = 3 };
+                    row.Children.Add(new TextBlock { Text = child.Title, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+                    row.Children.Add(new TextBlock
+                    {
+                        Text = child.Command.Length > 0 ? child.Command : child.RegistryPath,
+                        FontSize = 12,
+                        TextWrapping = TextWrapping.Wrap,
+                    });
+                    list.Items.Add(row);
+                }
+                content.Children.Add(list);
+            }
+
+            ContentDialog dialog = new()
+            {
+                XamlRoot = XamlRoot,
+                Title = Loc.Format("SubmenuTitle", item.Title),
+                Content = content,
+                CloseButtonText = Loc.Get("OK"),
+            };
+            await dialog.ShowAsync();
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+        }
+    }
+
     private async void OnExportRegistry(object sender, RoutedEventArgs e)
     {
         if (GetItem(sender) is not { } item) return;

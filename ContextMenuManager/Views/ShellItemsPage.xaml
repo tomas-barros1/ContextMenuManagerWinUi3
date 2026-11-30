@@ -80,11 +80,16 @@
                                     Text="{x:Bind Title, Mode=OneWay}"
                                     FontWeight="SemiBold"
                                     TextTrimming="CharacterEllipsis" />
-                                <FontIcon
-                                    Glyph="&#xE70D;"
-                                    FontSize="12"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Visibility="{x:Bind HasSubItemsVisibility, Mode=OneWay}" />
+                                <Button
+                                    x:Uid="OpenSubmenuButton"
+                                    Padding="2"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    VerticalAlignment="Center"
+                                    Visibility="{x:Bind HasSubItemsVisibility, Mode=OneWay}"
+                                    Click="OnOpenSubmenu">
+                                    <FontIcon Glyph="&#xE70D;" FontSize="12" />
+                                </Button>
                             </StackPanel>
                             <TextBlock
                                 Text="{x:Bind Tooltip, Mode=OneWay}"
