@@ -107,11 +107,13 @@
                             x:Uid="MoreButton"
                             Grid.Column="3"
                             HorizontalAlignment="Stretch"
-                            VerticalAlignment="Center"
-                            Visibility="{x:Bind EditMenuVisibility, Mode=OneWay}">
+                            VerticalAlignment="Center">
                             <FontIcon Glyph="&#xE712;" FontSize="14" />
                             <Button.Flyout>
                                 <MenuFlyout>
+                                    <MenuFlyoutItem x:Uid="MenuOpenRegistry" Click="OnOpenRegistry" />
+                                    <MenuFlyoutItem x:Uid="MenuShowFile" Click="OnShowFile" />
+                                    <MenuFlyoutSubItem x:Uid="MenuEditEntry" Visibility="{x:Bind EditMenuVisibility, Mode=OneWay}">
                                     <MenuFlyoutItem x:Uid="MenuRename" Click="OnRename">
                                         <MenuFlyoutItem.Icon>
                                             <FontIcon Glyph="&#xE8AC;" />
@@ -172,6 +174,7 @@
                                             x:Uid="MenuNeverDefault"
                                             IsChecked="{x:Bind NeverDefault, Mode=OneWay}"
                                             Click="OnToggleNeverDefault" />
+                                    </MenuFlyoutSubItem>
                                     </MenuFlyoutSubItem>
                                 </MenuFlyout>
                             </Button.Flyout>

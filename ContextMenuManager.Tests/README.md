@@ -79,3 +79,19 @@ Pending manual checks: edit a disposable entry's name, command, icon, position,
 and attributes; toggle disposable shell/ShellEx entries; inspect each snapshot;
 verify failed backups leave UI state consistent. No-op visibility requests should
 not produce snapshots during list loading.
+
+## Entry inspection
+
+Nineteen cases cover registry hive normalization, invalid paths, missing registry
+keys, missing associated files, and Explorer selection arguments with spaces,
+commas, ampersands, and Unicode. Tests do not launch Registry Editor or Explorer,
+and do not modify Registry Editor's LastKey setting.
+
+Manual validation remains required: use the More menu on shell and ShellEx entries,
+including disabled handlers; verify Registry Editor selects the requested key
+with another instance already open; verify Explorer selects rather than executes
+the associated file. Confirm missing-file errors and that shell editing remains
+available under the Edit entry submenu while ShellEx editing remains hidden.
+
+Registry navigation updates the current user's Registry Editor LastKey preference
+and launches a separate instance using `/m`. It does not modify the selected entry.

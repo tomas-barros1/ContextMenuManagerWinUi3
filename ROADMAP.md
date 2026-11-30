@@ -26,8 +26,8 @@ Implement and validate one step at a time. Each change must include tests and it
 - [x] Automatically back up entries before deletion. Export every affected tree before deleting any, including both ShellEx locations when present. Backup failure cancels deletion. Six integration tests passed; manual UI validation remains pending.
 - [x] Extend automatic backups to all current UI edit actions and visibility changes. Failed exports block mutation; existing ShellEx destinations are also backed up. Unchanged visibility creates no backup. Twelve additional integration cases passed; manual UI checks remain pending.
 - [x] Provide access to the backup folder from Settings. Manual Explorer launch validation remains pending.
-- [ ] Open the selected entry in Registry Editor.
-- [ ] Open the executable/DLL location in File Explorer.
+- [x] Open the selected entry in Registry Editor through the More menu, for shell and ShellEx entries. Normalizes hive names, checks key existence, and uses LastKey with a separate Regedit instance. Actual window navigation requires manual validation.
+- [x] Show the associated executable/DLL in File Explorer without executing it. Missing files produce an error. Path validation and Explorer launch arguments are covered by tests; actual selection requires manual validation.
 - [ ] Open the associated file's properties.
 - [ ] Search the web for information about an entry.
 - [ ] Restart File Explorer from the UI, with confirmation.

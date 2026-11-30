@@ -269,4 +269,16 @@
   <data name="OpenBackupFolderButton.Content" xml:space="preserve">
     <value>Open backup folder</value>
   </data>
+  <data name="MenuOpenRegistry.Text" xml:space="preserve">
+    <value>Open in Registry Editor</value>
+  </data>
+  <data name="MenuShowFile.Text" xml:space="preserve">
+    <value>Show in File Explorer</value>
+  </data>
+  <data name="MenuEditEntry.Text" xml:space="preserve">
+    <value>Edit entry</value>
+  </data>
+  <data name="AssociatedFileUnavailable" xml:space="preserve">
+    <value>No associated executable or DLL could be found for this entry.</value>
+  </data>
 </root>

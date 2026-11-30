@@ -132,6 +132,35 @@ public sealed partial class ShellItemsPage : Page
         }
     }
 
+    private async void OnOpenRegistry(object sender, RoutedEventArgs e)
+    {
+        if (GetItem(sender) is not { } item) return;
+        try
+        {
+            EntryInspection.OpenRegistry(item.RegPath);
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+        }
+    }
+
+    private async void OnShowFile(object sender, RoutedEventArgs e)
+    {
+        if (GetItem(sender) is not { } item) return;
+        try
+        {
+            string? filePath = item.ItemFilePath;
+            if (string.IsNullOrWhiteSpace(filePath))
+                throw new FileNotFoundException(Loc.Get("AssociatedFileUnavailable"));
+            EntryInspection.ShowFile(filePath);
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+        }
+    }
+
     private async void OnExportRegistry(object sender, RoutedEventArgs e)
     {
         if (GetItem(sender) is not { } item) return;
