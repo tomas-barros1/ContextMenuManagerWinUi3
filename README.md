@@ -1,18 +1,18 @@
 # ContextMenuManagerWinUi3
 
-Gerenciador de menu de contexto do Windows, escrito em C# com WinUI 3. Permite adicionar, remover e organizar itens do menu de contexto (clique com o botão direito) do Explorador de Arquivos.
+Windows context menu manager written in C# with WinUI 3. Add, remove, and organize items in the File Explorer right-click context menu.
 
-## Tecnologias
+## Technologies
 - C#
 - WinUI 3
 - .NET
 
-## Estrutura
-- `ContextMenuManager-master/` — código-fonte original da solução (sln/csproj)
-- `.github/workflows/release.yml` — CI/CD de release
+## Structure
+- `ContextMenuManager-master/` — original solution source code (sln/csproj)
+- `.github/workflows/release.yml` — CI/CD for releases
 
-## Como executar
-Abra `ContextMenuManager.sln` no Visual Studio e compile o projeto `ContextMenuManager`.
+## How to run
+Open `ContextMenuManager.sln` in Visual Studio and build the `ContextMenuManager` project.
 
-## Licença
-Uso livre.
+## License
+Free to use.
