@@ -246,46 +246,46 @@
     <value>Versão: {0}</value>
   </data>
   <data name="ProtectOpenToggle.Header" xml:space="preserve">
-    <value>Protect essential entries</value>
+    <value>Proteger itens essenciais</value>
   </data>
   <data name="ProtectionDescription.Text" xml:space="preserve">
-    <value>Prevents disabling or deleting the Open command and shortcut opening handler. Turning this protection off may prevent files and folders from opening.</value>
+    <value>Impede desativar ou excluir o comando Abrir e o manipulador que abre atalhos. Desativar essa proteção pode impedir que arquivos e pastas sejam abertos.</value>
   </data>
   <data name="ProtectedEntryMessage" xml:space="preserve">
-    <value>This entry is essential for opening files, folders or shortcuts and is protected against disabling and deletion. You can turn protection off in Settings at your own risk.</value>
+    <value>Esta entrada é essencial para abrir arquivos, pastas ou atalhos e está protegida contra desativação e exclusão. Você pode desativar a proteção em Configurações por sua conta e risco.</value>
   </data>
   <data name="ExportRegistryButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Export entry to .reg</value>
+    <value>Exportar entrada para .reg</value>
   </data>
   <data name="ExportRegistryButton.AutomationProperties.Name" xml:space="preserve">
-    <value>Export entry to .reg</value>
+    <value>Exportar entrada para .reg</value>
   </data>
   <data name="ExportRegistrySuccessTitle" xml:space="preserve">
-    <value>Entry exported</value>
+    <value>Entrada exportada</value>
   </data>
   <data name="DeleteBackupNotice" xml:space="preserve">
-    <value>A registry backup will be saved before deletion. If the backup fails, nothing will be deleted. Backups are available from Settings.</value>
+    <value>Um backup do Registro será salvo antes da exclusão. Se o backup falhar, nada será excluído. Os backups ficam disponíveis em Configurações.</value>
   </data>
   <data name="OpenBackupFolderButton.Content" xml:space="preserve">
-    <value>Open backup folder</value>
+    <value>Abrir pasta de backups</value>
   </data>
   <data name="MenuOpenRegistry.Text" xml:space="preserve">
-    <value>Open in Registry Editor</value>
+    <value>Abrir no Editor do Registro</value>
   </data>
   <data name="MenuShowFile.Text" xml:space="preserve">
-    <value>Show in File Explorer</value>
+    <value>Mostrar no Explorador de Arquivos</value>
   </data>
   <data name="MenuEditEntry.Text" xml:space="preserve">
-    <value>Edit entry</value>
+    <value>Editar entrada</value>
   </data>
   <data name="AssociatedFileUnavailable" xml:space="preserve">
-    <value>No associated executable or DLL could be found for this entry.</value>
+    <value>Não foi possível encontrar um executável ou uma DLL associado a esta entrada.</value>
   </data>
   <data name="MenuFileProperties.Text" xml:space="preserve">
-    <value>File properties</value>
+    <value>Propriedades do arquivo</value>
   </data>
   <data name="MenuWebSearch.Text" xml:space="preserve">
-    <value>Search the web (Google)</value>
+    <value>Pesquisar na web (Google)</value>
   </data>
   <data name="RestartExplorerButton.Content" xml:space="preserve">
     <value>Reiniciar o Explorador de Arquivos</value>
@@ -300,7 +300,7 @@
     <value>Abrir itens do submenu</value>
   </data>
   <data name="SubmenuTitle" xml:space="preserve">
-    <value>Submenu: {0}</value>
+    <value>Itens do submenu: {0}</value>
   </data>
   <data name="SubmenuEmpty" xml:space="preserve">
     <value>Nenhuma entrada filha foi encontrada. O submenu pode apontar para comandos não registrados neste sistema.</value>
