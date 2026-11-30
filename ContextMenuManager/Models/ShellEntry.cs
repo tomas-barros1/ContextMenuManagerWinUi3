@@ -302,15 +302,7 @@ public sealed class ShellEntry : ObservableObject
 
     private void SetShellExVisible(bool visible)
     {
-        string keyName = KeyName;
-        string backupPath = visible
-            ? $@"{ShellExPath}\-ContextMenuHandlers\{keyName}"
-            : $@"{ShellExPath}\ContextMenuHandlers\{keyName}";
-
-        if (backupPath.Equals(RegPath, StringComparison.OrdinalIgnoreCase)) return;
-
-        RegistryEx.MoveTo(RegPath, backupPath);
-        RegPath = backupPath;
+        RegPath = ShellExVisibility.SetVisible(RegPath, visible);
     }
 
     public bool InitialVisible { get; private set; }
