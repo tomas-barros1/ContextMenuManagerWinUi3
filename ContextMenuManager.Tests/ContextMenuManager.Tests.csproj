@@ -13,6 +13,7 @@
   </ItemGroup>
   <!-- Compile the production services without starting the WinUI application. -->
   <ItemGroup>
+    <Compile Include="../ContextMenuManager/Services/ShellEntryProtection.cs" Link="Services/ShellEntryProtection.cs" />
     <Compile Include="../ContextMenuManager/Services/RegistryEx.cs" Link="Services/RegistryEx.cs" />
     <Compile Include="../ContextMenuManager/Services/ShellExVisibility.cs" Link="Services/ShellExVisibility.cs" />
   </ItemGroup>

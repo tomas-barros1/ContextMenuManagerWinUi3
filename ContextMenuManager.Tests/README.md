@@ -20,3 +20,15 @@ preservação de valores, tipos e subchaves, e remoção da localização anteri
 
 Os cinco casos falharam com a lógica invertida original e passaram após a correção.
 A validação automatizada não substitui um teste manual da interface.
+
+## Proteção de entradas essenciais
+
+Quinze casos verificam configuração segura por padrão, identificação de `open`
+sem diferenciar maiúsculas/minúsculas, proteção do GUID de abertura de atalhos,
+liberação de entradas comuns, mensagem de bloqueio e desativação explícita da proteção.
+Não alteram configurações reais nem entradas essenciais do Windows.
+
+A política é aplicada no modelo antes de desativar ou excluir. Ainda é necessário
+validar manualmente a interface: persistência da opção em Configurações, mensagens
+de bloqueio e restauração visual do checkbox após uma operação recusada.
+Não testar exclusão de entradas essenciais reais.

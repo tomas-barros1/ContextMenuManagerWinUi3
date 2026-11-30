@@ -119,7 +119,8 @@ public sealed partial class ShellItemsPage : Page
         catch (Exception ex)
         {
             _suppressToggle = true;
-            checkBox.IsChecked = !target;
+            item.Visible = item.IsVisible;
+            checkBox.IsChecked = item.Visible;
             _suppressToggle = false;
             await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
         }
@@ -176,7 +177,7 @@ public sealed partial class ShellItemsPage : Page
     /// <summary>Asks for confirmation when editing the 'open' verb, which Windows relies on.</summary>
     private async Task<bool> ConfirmOpenItemAsync(ShellEntry item)
     {
-        if (!item.IsOpenItem) return true;
+        if (!AppConfig.ProtectOpenItems || !item.IsOpenItem) return true;
 
         ContentDialog dialog = new()
         {

@@ -260,6 +260,7 @@ public sealed class ShellEntry : ObservableObject
         }
         set
         {
+            if (!value) EnsureCanRemove();
             if (IsShellEx)
             {
                 SetShellExVisible(value);
@@ -322,8 +323,12 @@ public sealed class ShellEntry : ObservableObject
 
     // ---- Deletion ----
 
+    private void EnsureCanRemove() => ShellEntryProtection.EnsureCanRemove(
+        KeyName, IsShellEx, Guid, AppConfig.ProtectOpenItems, Loc.Get("ProtectedEntryMessage"));
+
     public void Delete()
     {
+        EnsureCanRemove();
         if (IsShellEx)
         {
             // Remove both the active and the disabled ("-") locations.

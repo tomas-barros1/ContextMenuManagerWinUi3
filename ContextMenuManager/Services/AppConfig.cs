@@ -32,6 +32,12 @@ public static class AppConfig
         return new Dictionary<string, string>();
     }
 
+    public static bool ProtectOpenItems
+    {
+        get => ShellEntryProtection.IsEnabled(Get(nameof(ProtectOpenItems)));
+        set => Set(nameof(ProtectOpenItems), value.ToString());
+    }
+
     public static string? Get(string key) => Values.Value.TryGetValue(key, out string? value) ? value : null;
 
     public static void Set(string key, string? value)

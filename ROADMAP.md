@@ -15,9 +15,9 @@ Vamos implementar e validar uma etapa por vez. Marcar como concluído somente ap
 ## Etapa 1 — Correções e segurança
 
 - [x] Corrigir `SetShellExVisible()` em `ContextMenuManager/Models/ShellEntry.cs`: ativar usa `ContextMenuHandlers`; desativar usa `-ContextMenuHandlers`. Lógica extraída para `Services/ShellExVisibility.cs`, com 5 testes de regressão aprovados e build sem avisos/erros.
-- [ ] Aplicar proteção do verbo `open` também ao desativar e excluir entradas.
-- [ ] Proteger o handler de abertura de atalhos: GUID `00021401-0000-0000-c000-000000000046`.
-- [ ] Disponibilizar configuração de proteção de entradas essenciais.
+- [x] Aplicar proteção do verbo `open` também ao desativar e excluir entradas.
+- [x] Proteger o handler de abertura de atalhos: GUID `00021401-0000-0000-c000-000000000046`.
+- [x] Disponibilizar configuração de proteção de entradas essenciais, habilitada por padrão. Política coberta por 15 testes; build Release aprovado. Validação manual do toggle e dos diálogos ainda pendente.
 - [ ] Validar ativação/desativação e persistência após recarregar a lista, usando entradas de teste.
 
 ## Etapa 2 — Backup e ferramentas de inspeção

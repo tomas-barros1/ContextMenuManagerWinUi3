@@ -18,6 +18,9 @@
                 TextWrapping="Wrap"
                 Visibility="Collapsed" />
 
+            <ToggleSwitch x:Name="ProtectOpenToggle" x:Uid="ProtectOpenToggle" Toggled="OnProtectionChanged" />
+            <TextBlock x:Uid="ProtectionDescription" TextWrapping="Wrap" />
+
             <TextBlock x:Uid="AboutHeader" Style="{StaticResource SubtitleTextBlockStyle}" />
             <TextBlock
                 x:Name="VersionText"

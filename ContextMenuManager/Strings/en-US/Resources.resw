@@ -245,4 +245,13 @@
   <data name="VersionFormat" xml:space="preserve">
     <value>Version: {0}</value>
   </data>
+  <data name="ProtectOpenToggle.Header" xml:space="preserve">
+    <value>Protect essential entries</value>
+  </data>
+  <data name="ProtectionDescription.Text" xml:space="preserve">
+    <value>Prevents disabling or deleting the Open command and shortcut opening handler. Turning this protection off may prevent files and folders from opening.</value>
+  </data>
+  <data name="ProtectedEntryMessage" xml:space="preserve">
+    <value>This entry is essential for opening files, folders or shortcuts and is protected against disabling and deletion. You can turn protection off in Settings at your own risk.</value>
+  </data>
 </root>

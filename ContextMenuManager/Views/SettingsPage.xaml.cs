@@ -8,6 +8,8 @@ namespace ContextMenuManager.Views;
 
 public sealed partial class SettingsPage : Page
 {
+    private bool _initializing = true;
+
     private sealed record LanguageOption(string Tag, string Label)
     {
         public override string ToString() => Label;
@@ -19,6 +21,8 @@ public sealed partial class SettingsPage : Page
         VersionText.Text = Loc.Format("VersionFormat",
             (typeof(App).Assembly.GetName().Version ?? new Version(1, 0)).ToString());
         LoadLanguages();
+        ProtectOpenToggle.IsOn = AppConfig.ProtectOpenItems;
+        _initializing = false;
     }
 
     private void LoadLanguages()
@@ -34,6 +38,11 @@ public sealed partial class SettingsPage : Page
 
         LanguageCombo.ItemsSource = languages;
         LanguageCombo.SelectedItem = languages.FirstOrDefault(l => l.Tag == current) ?? languages[0];
+    }
+
+    private void OnProtectionChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_initializing) AppConfig.ProtectOpenItems = ProtectOpenToggle.IsOn;
     }
 
     private void OnLanguageChanged(object sender, SelectionChangedEventArgs e)
