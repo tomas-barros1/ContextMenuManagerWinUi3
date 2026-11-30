@@ -32,10 +32,11 @@ public sealed class ShellSubmenuLoaderTests
         Assert.Throws<ArgumentException>(() => ShellSubmenuLoader.SerializeCommandIds(new[] { id }));
 
     [Theory]
-    [InlineData(@"Directory\Background\shell\Example", @"HKEY_CLASSES_ROOT\Directory\Background\shell\Example")]
-    [InlineData(@"\Directory\shell\Example", @"HKEY_CLASSES_ROOT\Directory\shell\Example")]
-    [InlineData(@"HKLM\Software\Example", @"HKLM\Software\Example")]
-    [InlineData(@"HKEY_CURRENT_USER", @"HKEY_CURRENT_USER")]
+    [InlineData(@"Directory\Background\shell\Example", @"HKEY_CLASSES_ROOT\Directory\Background\shell\Example\shell")]
+    [InlineData(@"\Directory\shell\Example", @"HKEY_CLASSES_ROOT\Directory\shell\Example\shell")]
+    [InlineData(@"HKLM\Software\Example", @"HKLM\Software\Example\shell")]
+    [InlineData(@"HKEY_CURRENT_USER", @"HKEY_CURRENT_USER\shell")]
+    [InlineData(@"Example\", @"HKEY_CLASSES_ROOT\Example\shell")]
     public void ResolveExtendedKeySupportsRelativeAndHiveQualifiedPaths(string path, string expected) =>
         Assert.Equal(expected, ShellSubmenuLoader.ResolveExtendedSubCommandsPath(path));
 
@@ -43,8 +44,66 @@ public sealed class ShellSubmenuLoaderTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData(" ")]
+    [InlineData(@"\")]
     public void ResolveExtendedKeyRejectsEmptyPaths(string? path) =>
         Assert.ThrowsAny<ArgumentException>(() => ShellSubmenuLoader.ResolveExtendedSubCommandsPath(path!));
+
+    [Fact]
+    public async Task ExtendedReferenceUsesShellChildrenAndPreservesSiblingData()
+    {
+        string root = $@"HKEY_CURRENT_USER\Software\ContextMenuManager.Tests\{Guid.NewGuid():N}";
+        string parent = $@"{root}\Parent";
+        string referenced = $@"{root}\Referenced";
+        string backupDirectory = Path.Combine(Path.GetTempPath(), $"ExtendedLayout-{Guid.NewGuid():N}");
+        try
+        {
+            RegistryEx.SetValue(parent, "ExtendedSubCommandsKey", referenced);
+            RegistryEx.SetValue($@"{referenced}\shell\First", "MUIVerb", "First command");
+            RegistryEx.SetValue($@"{referenced}\shell\Second", "MUIVerb", "Second command");
+            RegistryEx.SetValue($@"{referenced}\Metadata", "Value", "must survive");
+
+            var entries = ShellSubmenuLoader.Load(parent, false);
+            Assert.Equal(2, entries.Count);
+            Assert.Contains(entries, entry => entry.RegistryPath == $@"{referenced}\shell\First");
+            Assert.Contains(entries, entry => entry.RegistryPath == $@"{referenced}\shell\Second");
+
+            await ShellSubmenuLoader.DeleteExtendedChildAsync(parent, "First", backupDirectory);
+            using var removed = RegistryEx.GetRegistryKey($@"{referenced}\shell\First");
+            Assert.Null(removed);
+            Assert.Equal("Second command", RegistryEx.GetValue($@"{referenced}\shell\Second", "MUIVerb"));
+            Assert.Equal("must survive", RegistryEx.GetValue($@"{referenced}\Metadata", "Value"));
+        }
+        finally
+        {
+            RegistryEx.DeleteKeyTree(root);
+            if (Directory.Exists(backupDirectory)) Directory.Delete(backupDirectory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ShellContainerCannotBeDeletedAsAChild()
+    {
+        string root = $@"HKEY_CURRENT_USER\Software\ContextMenuManager.Tests\{Guid.NewGuid():N}";
+        string parent = $@"{root}\Parent";
+        string referenced = $@"{root}\Referenced";
+        string backupDirectory = Path.Combine(Path.GetTempPath(), $"ExtendedContainer-{Guid.NewGuid():N}");
+        try
+        {
+            RegistryEx.SetValue(parent, "ExtendedSubCommandsKey", referenced);
+            RegistryEx.SetValue($@"{referenced}\shell\First", "MUIVerb", "must survive");
+
+            await Assert.ThrowsAsync<IOException>(() =>
+                ShellSubmenuLoader.DeleteExtendedChildAsync(parent, "shell", backupDirectory));
+
+            Assert.Equal("must survive", RegistryEx.GetValue($@"{referenced}\shell\First", "MUIVerb"));
+            Assert.False(Directory.Exists(backupDirectory));
+        }
+        finally
+        {
+            RegistryEx.DeleteKeyTree(root);
+            if (Directory.Exists(backupDirectory)) Directory.Delete(backupDirectory, recursive: true);
+        }
+    }
 
     [Fact]
     public async Task FailedBackupLeavesSubCommandsReferencesUnchanged()
@@ -75,12 +134,12 @@ public sealed class ShellSubmenuLoaderTests
         string root = $@"HKEY_CURRENT_USER\Software\ContextMenuManager.Tests\{Guid.NewGuid():N}";
         string parentPath = $@"{root}\Parent";
         string containerPath = $@"{root}\Children";
-        string childPath = $@"{containerPath}\OpenWith";
+        string childPath = $@"{containerPath}\shell\OpenWith";
         string backupDirectory = Path.Combine(Path.GetTempPath(), $"ExtendedSubmenu-{Guid.NewGuid():N}");
         try
         {
             using (RegistryEx.GetRegistryKey(parentPath, writable: true, create: true)!) { }
-            using (RegistryEx.GetRegistryKey(containerPath, writable: true, create: true)!) { }
+            using (RegistryEx.GetRegistryKey($@"{containerPath}\shell", writable: true, create: true)!) { }
             RegistryEx.SetValue(parentPath, "ExtendedSubCommandsKey", containerPath);
 
             await ShellSubmenuLoader.AddExtendedChildAsync(
@@ -110,7 +169,7 @@ public sealed class ShellSubmenuLoaderTests
         string root = $@"HKEY_CURRENT_USER\Software\ContextMenuManager.Tests\{Guid.NewGuid():N}";
         string parentPath = $@"{root}\Parent";
         string containerPath = $@"{root}\Children";
-        string childPath = $@"{containerPath}\OpenWith";
+        string childPath = $@"{containerPath}\shell\OpenWith";
         string blocker = Path.Combine(Path.GetTempPath(), $"ExtendedSubmenuBlock-{Guid.NewGuid():N}");
         try
         {

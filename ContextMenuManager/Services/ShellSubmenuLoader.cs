@@ -152,17 +152,19 @@ public static class ShellSubmenuLoader
             .Distinct(StringComparer.OrdinalIgnoreCase));
     }
 
+    /// <summary>Resolves the child-command container, not the referenced class key itself.</summary>
     public static string ResolveExtendedSubCommandsPath(string value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
-        string path = value.Trim().TrimStart('\\');
+        string path = value.Trim().Trim('\\');
+        if (path.Length == 0) throw new ArgumentException("The referenced registry key is empty.", nameof(value));
         if (RegistryHives.Any(hive => path.Equals(hive, StringComparison.OrdinalIgnoreCase)
             || path.StartsWith(hive + "\\", StringComparison.OrdinalIgnoreCase)))
         {
-            return path;
+            return $@"{path}\shell";
         }
 
-        return $@"HKEY_CLASSES_ROOT\{path}";
+        return $@"HKEY_CLASSES_ROOT\{path}\shell";
     }
 
     private static ShellSubmenuEntry LoadEntry(string path, bool isSharedReference, string fallbackTitle)

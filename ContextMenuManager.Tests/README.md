@@ -137,3 +137,17 @@ up before each change. Twenty tests cover ID parsing/serialization, path validat
 CRUD backups, and backup failure behavior. Manual validation remains required: add,
 edit, and remove disposable child entries through the UI, inspect their backups, and
 confirm that shared `CommandStore` keys stay unchanged when references are removed.
+
+### Extended submenu safety regression
+
+`ExtendedSubCommandsKey` references a class key; its commands are stored under
+that key's `shell` subkey. Resolution must append `shell` consistently for listing,
+creation, editing, deletion, and backups. Earlier fixtures incorrectly placed
+commands directly under the referenced key and have been corrected.
+
+Two registry integration regressions reproduce the real layout: listing/deleting
+a child must preserve siblings and metadata, and the `shell` container itself
+must not be exposed/deleted as a child. Both tests failed before the fix. Two
+additional path cases cover trailing separators and separator-only input.
+These tests use disposable HKCU keys only. Manual Explorer/UI validation remains
+pending; this review does not establish that all submenu operations are safe.
