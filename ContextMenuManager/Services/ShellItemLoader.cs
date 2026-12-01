@@ -70,22 +70,19 @@ public static class ShellItemLoader
         string keyName = GetNewKeyName(shellPath);
         string regPath = $@"{shellPath}\{keyName}";
 
-        using Microsoft.Win32.RegistryKey shellKey = RegistryEx.GetRegistryKey(shellPath, writable: true, create: true)
-            ?? throw new InvalidOperationException($"Cannot open: {shellPath}");
-        using Microsoft.Win32.RegistryKey itemKey = shellKey.CreateSubKey(keyName, writable: true);
-
-        itemKey.SetValue("MUIVerb", text);
+        RegistryEx.CreateKey(regPath);
+        RegistryEx.SetValue(regPath, "MUIVerb", text);
         if (isMulti)
         {
-            itemKey.SetValue("SubCommands", string.Empty);
+            RegistryEx.SetValue(regPath, "SubCommands", string.Empty);
         }
         else if (!string.IsNullOrEmpty(command))
         {
-            itemKey.CreateSubKey("command", writable: true).SetValue(string.Empty, command);
+            RegistryEx.SetValue($@"{regPath}\command", string.Empty, command);
         }
         if (!string.IsNullOrEmpty(icon))
         {
-            itemKey.SetValue("Icon", icon);
+            RegistryEx.SetValue(regPath, "Icon", icon);
         }
 
         return regPath;
@@ -94,11 +91,11 @@ public static class ShellItemLoader
     /// <summary>Returns a free key name: "Item", "Item0", "Item1", ...</summary>
     private static string GetNewKeyName(string shellPath)
     {
-        if (RegistryEx.GetRegistryKey($@"{shellPath}\Item") == null) return "Item";
+        if (!RegistryEx.KeyExists($@"{shellPath}\Item")) return "Item";
         for (int i = 0; ; i++)
         {
             string name = $"Item{i}";
-            if (RegistryEx.GetRegistryKey($@"{shellPath}\{name}") == null) return name;
+            if (!RegistryEx.KeyExists($@"{shellPath}\{name}")) return name;
         }
     }
 
@@ -117,10 +114,7 @@ public static class ShellItemLoader
 
     private static void LoadShellItems(string shellPath, List<ShellEntry> entries)
     {
-        using Microsoft.Win32.RegistryKey? shellKey = RegistryEx.GetRegistryKey(shellPath);
-        if (shellKey == null) return;
-
-        foreach (string keyName in shellKey.GetSubKeyNames())
+        foreach (string keyName in RegistryEx.GetSubKeyNames(shellPath))
         {
             ShellEntry entry = new ShellEntry($@"{shellPath}\{keyName}", isShellEx: false).Initialize();
             entries.Add(entry);
@@ -135,10 +129,7 @@ public static class ShellItemLoader
 
     private static void LoadShellExHandlers(string handlersPath, List<ShellEntry> entries)
     {
-        using Microsoft.Win32.RegistryKey? handlersKey = RegistryEx.GetRegistryKey(handlersPath);
-        if (handlersKey == null) return;
-
-        foreach (string keyName in handlersKey.GetSubKeyNames())
+        foreach (string keyName in RegistryEx.GetSubKeyNames(handlersPath))
         {
             string regPath = $@"{handlersPath}\{keyName}";
             if (!GuidEx.TryParseGuid(RegistryEx.GetValue(regPath, "")?.ToString(), out Guid guid)
