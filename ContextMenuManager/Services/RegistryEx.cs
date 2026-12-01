@@ -8,7 +8,14 @@ namespace ContextMenuManager.Services;
 /// </summary>
 public static class RegistryEx
 {
-    public static IRegistryStore Store { get; set; } = new WindowsRegistryStore();
+    private static readonly IRegistryStore DefaultStore = new WindowsRegistryStore();
+    private static readonly AsyncLocal<IRegistryStore?> StoreOverride = new();
+
+    public static IRegistryStore Store
+    {
+        get => StoreOverride.Value ?? DefaultStore;
+        set => StoreOverride.Value = ReferenceEquals(value, DefaultStore) ? null : value;
+    }
 
     private static void GetRootAndSubPath(string regPath, out RegistryKey root, out string subPath)
     {
