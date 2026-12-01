@@ -14,7 +14,8 @@ namespace ContextMenuManager.Views;
 public sealed partial class ShellItemsPage : Page
 {
     private MenuScene _scene;
-    private List<ShellEntryItemViewModel> _allItems = new();
+    private readonly ShellItemsViewModel _viewModel = new();
+    private readonly Dictionary<ShellEntry, ShellEntryItemViewModel> _itemVms = new();
     private readonly ObservableCollection<ShellEntryItemViewModel> _items = new();
     private CancellationTokenSource? _loadCts;
     private bool _suppressToggle;
@@ -25,10 +26,10 @@ public sealed partial class ShellItemsPage : Page
         ItemsList.ItemsSource = _items;
     }
 
-    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    protected override async void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         _scene = (MenuScene)e.Parameter;
-        LoadItems();
+        await LoadItemsAsync();
     }
 
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
@@ -36,7 +37,7 @@ public sealed partial class ShellItemsPage : Page
         _loadCts?.Cancel();
     }
 
-    private async void LoadItems()
+    private async Task LoadItemsAsync()
     {
         _loadCts?.Cancel();
         CancellationTokenSource cts = new();
@@ -47,21 +48,33 @@ public sealed partial class ShellItemsPage : Page
 
         try
         {
-            MenuScene scene = _scene;
-            List<ShellEntry> loaded = await Task.Run(() => ShellItemLoader.LoadScene(scene));
+            await _viewModel.LoadAsync(_scene, cts.Token);
             if (cts.IsCancellationRequested) return;
 
-            _allItems = loaded.Select(e => new ShellEntryItemViewModel(e)).ToList();
-            ApplyFilter();
+            if (_viewModel.LastError != null)
+            {
+                await ShowErrorAsync(Loc.Format("OperationFailed", _viewModel.LastError));
+                return;
+            }
 
+            _itemVms.Clear();
+            foreach (ShellEntry entry in _viewModel.AllEntries)
+            {
+                _itemVms[entry] = new ShellEntryItemViewModel(entry);
+            }
+
+            SyncFilteredItems();
             ItemsList.IsEnabled = true;
 
-            foreach (ShellEntryItemViewModel item in _allItems)
+            foreach (ShellEntry entry in _viewModel.AllEntries)
             {
                 if (cts.IsCancellationRequested) return;
-                SoftwareBitmap? bmp = await Task.Run(() => ShellEntryIconLoader.LoadIcon(item.Entry));
+                SoftwareBitmap? bmp = await Task.Run(() => ShellEntryIconLoader.LoadIcon(entry));
                 if (cts.IsCancellationRequested) return;
-                await item.SetBitmapAsync(bmp);
+                if (_itemVms.TryGetValue(entry, out var vm))
+                {
+                    await vm.SetBitmapAsync(bmp);
+                }
             }
         }
         finally
@@ -69,22 +82,25 @@ public sealed partial class ShellItemsPage : Page
             if (!cts.IsCancellationRequested)
             {
                 LoadingRing.IsActive = false;
+                ItemsList.IsEnabled = true;
             }
         }
     }
 
     private void ApplyFilter()
     {
-        string query = SearchBox.Text?.Trim() ?? string.Empty;
+        _viewModel.ApplyFilter(SearchBox.Text);
+        SyncFilteredItems();
+    }
 
+    private void SyncFilteredItems()
+    {
         _items.Clear();
-        foreach (ShellEntryItemViewModel item in _allItems)
+        foreach (ShellEntry entry in _viewModel.FilteredEntries)
         {
-            if (query.Length == 0
-                || item.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || item.Entry.KeyName.Contains(query, StringComparison.OrdinalIgnoreCase))
+            if (_itemVms.TryGetValue(entry, out var vm))
             {
-                _items.Add(item);
+                _items.Add(vm);
             }
         }
 
@@ -95,10 +111,10 @@ public sealed partial class ShellItemsPage : Page
 
     private void OnSearchChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args) => ApplyFilter();
 
-    private void OnRefresh(object sender, RoutedEventArgs e)
+    private async void OnRefresh(object sender, RoutedEventArgs e)
     {
         SearchBox.Text = string.Empty;
-        LoadItems();
+        await LoadItemsAsync();
     }
 
     private async void OnToggleChanged(object sender, RoutedEventArgs e)
@@ -111,19 +127,14 @@ public sealed partial class ShellItemsPage : Page
         ItemsList.IsEnabled = false;
         try
         {
-            await item.SetVisibleAsync(target);
+            bool ok = await _viewModel.SetVisibleAsync(item, target);
             _suppressToggle = true;
-            item.Visible = item.IsVisible;
             checkBox.IsChecked = item.IsVisible;
             _suppressToggle = false;
-        }
-        catch (Exception ex)
-        {
-            _suppressToggle = true;
-            item.Visible = item.IsVisible;
-            checkBox.IsChecked = item.Visible;
-            _suppressToggle = false;
-            await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+            if (!ok && _viewModel.LastError != null)
+            {
+                await ShowErrorAsync(Loc.Format("OperationFailed", _viewModel.LastError));
+            }
         }
         finally
         {
@@ -514,16 +525,18 @@ public sealed partial class ShellItemsPage : Page
         ItemsList.IsEnabled = false;
         try
         {
-            await item.DeleteAsync();
-            _allItems.Remove(vm);
-            _items.Remove(vm);
-            CountText.Text = _items.Count == 0
-                ? Loc.Get("NoItems")
-                : Loc.Format("ItemCount", _items.Count);
-        }
-        catch (Exception ex)
-        {
-            await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+            if (await _viewModel.DeleteAsync(item))
+            {
+                _itemVms.Remove(item);
+                _items.Remove(vm);
+                CountText.Text = _items.Count == 0
+                    ? Loc.Get("NoItems")
+                    : Loc.Format("ItemCount", _items.Count);
+            }
+            else if (_viewModel.LastError != null)
+            {
+                await ShowErrorAsync(Loc.Format("OperationFailed", _viewModel.LastError));
+            }
         }
         finally
         {
@@ -596,13 +609,14 @@ public sealed partial class ShellItemsPage : Page
         ItemsList.IsEnabled = false;
         try
         {
-            await item.EditWithBackupAsync(action);
-            if (refreshIcon) await RefreshItemIconAsync(item);
-        }
-        catch (Exception ex)
-        {
-            item.Refresh();
-            await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
+            if (await _viewModel.EditAsync(item, action))
+            {
+                if (refreshIcon) await RefreshItemIconAsync(item);
+            }
+            else if (_viewModel.LastError != null)
+            {
+                await ShowErrorAsync(Loc.Format("OperationFailed", _viewModel.LastError));
+            }
         }
         finally
         {
@@ -612,8 +626,7 @@ public sealed partial class ShellItemsPage : Page
 
     private async Task RefreshItemIconAsync(ShellEntry item)
     {
-        var vm = _allItems.FirstOrDefault(x => ReferenceEquals(x.Entry, item));
-        if (vm == null) return;
+        if (!_itemVms.TryGetValue(item, out var vm)) return;
         SoftwareBitmap? bmp = await Task.Run(() => ShellEntryIconLoader.LoadIcon(item));
         await vm.SetBitmapAsync(bmp);
     }
@@ -759,7 +772,7 @@ public sealed partial class ShellItemsPage : Page
         {
             await Task.Run(() => ShellItemLoader.CreateShellItem(_scene, text, command, icon, chkMulti.IsChecked == true));
             SearchBox.Text = string.Empty;
-            LoadItems();
+            await LoadItemsAsync();
         }
         catch (Exception ex)
         {

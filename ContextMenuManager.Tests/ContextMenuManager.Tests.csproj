@@ -23,8 +23,10 @@
   <ItemGroup>
     <Compile Include="../ContextMenuManager/Models/ObservableObject.cs" Link="Models/ObservableObject.cs" />
     <Compile Include="../ContextMenuManager/Models/ShellEntry.cs" Link="Models/ShellEntry.cs" />
+    <Compile Include="../ContextMenuManager/ViewModels/ShellItemsViewModel.cs" Link="ViewModels/ShellItemsViewModel.cs" />
     <Compile Include="../ContextMenuManager/Services/AppConfig.cs" Link="Services/AppConfig.cs" />
     <Compile Include="../ContextMenuManager/Services/ObjectPath.cs" Link="Services/ObjectPath.cs" />
+    <Compile Include="../ContextMenuManager/Services/ShellItemLoader.cs" Link="Services/ShellItemLoader.cs" />
     <Compile Include="../ContextMenuManager/Services/ShellEntryProtection.cs" Link="Services/ShellEntryProtection.cs" />
     <Compile Include="../ContextMenuManager/Services/FileProperties.cs" Link="Services/FileProperties.cs" />
     <Compile Include="../ContextMenuManager/Services/EntryWebSearch.cs" Link="Services/EntryWebSearch.cs" />
