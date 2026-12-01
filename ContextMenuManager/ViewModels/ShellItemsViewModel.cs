@@ -11,6 +11,8 @@ public sealed class ShellItemsViewModel : ObservableObject
 {
     private readonly Func<MenuScene, List<ShellEntry>> _loader;
     private readonly Func<ShellEntry, Action, Task> _editExecutor;
+    private readonly Func<ShellEntry, bool, Task> _visibilityExecutor;
+    private readonly Func<ShellEntry, Task> _deleteExecutor;
     private readonly List<ShellEntry> _allEntries = new();
     private readonly List<ShellEntry> _filteredEntries = new();
 
@@ -19,16 +21,20 @@ public sealed class ShellItemsViewModel : ObservableObject
     private string? _lastError;
     private string _searchQuery = string.Empty;
 
-    public ShellItemsViewModel() : this(ShellItemLoader.LoadScene, null)
+    public ShellItemsViewModel() : this(ShellItemLoader.LoadScene)
     {
     }
 
     public ShellItemsViewModel(
         Func<MenuScene, List<ShellEntry>> loader,
-        Func<ShellEntry, Action, Task>? editExecutor = null)
+        Func<ShellEntry, Action, Task>? editExecutor = null,
+        Func<ShellEntry, bool, Task>? visibilityExecutor = null,
+        Func<ShellEntry, Task>? deleteExecutor = null)
     {
         _loader = loader;
         _editExecutor = editExecutor ?? (static (entry, edit) => entry.EditWithBackupAsync(edit));
+        _visibilityExecutor = visibilityExecutor ?? (static (entry, target) => entry.SetVisibleAsync(target));
+        _deleteExecutor = deleteExecutor ?? (static entry => entry.DeleteAsync());
     }
 
     public IReadOnlyList<ShellEntry> AllEntries => _allEntries;
@@ -110,7 +116,7 @@ public sealed class ShellItemsViewModel : ObservableObject
         LastError = null;
         try
         {
-            await entry.SetVisibleAsync(target);
+            await _visibilityExecutor(entry, target);
             entry.Visible = entry.IsVisible;
             return true;
         }
@@ -132,7 +138,7 @@ public sealed class ShellItemsViewModel : ObservableObject
         LastError = null;
         try
         {
-            await entry.DeleteAsync();
+            await _deleteExecutor(entry);
             _allEntries.Remove(entry);
             _filteredEntries.Remove(entry);
             RaisePropertyChanged(nameof(FilteredEntries));

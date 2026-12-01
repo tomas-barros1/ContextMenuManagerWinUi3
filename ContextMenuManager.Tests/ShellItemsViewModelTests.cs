@@ -114,4 +114,58 @@ public sealed class ShellItemsViewModelTests : IDisposable
         Assert.Equal("Bad edit", vm.LastError);
         Assert.False(vm.IsBusy);
     }
+
+    [Fact]
+    public async Task SetVisibleAsync_RestoresVisibleAndSetsLastErrorOnFailure()
+    {
+        ShellEntry entry = CreateEntry("ToggleFail", "Toggle Fail");
+        var vm = new ShellItemsViewModel(
+            _ => new List<ShellEntry> { entry },
+            visibilityExecutor: (_, _) => throw new UnauthorizedAccessException("Access denied"));
+        await vm.LoadAsync(MenuScene.File);
+
+        entry.Visible = false;
+        bool ok = await vm.SetVisibleAsync(entry, false);
+
+        Assert.False(ok);
+        Assert.True(entry.Visible);
+        Assert.Equal("Access denied", vm.LastError);
+        Assert.False(vm.IsBusy);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_RemovesEntryFromAllAndFilteredOnSuccess()
+    {
+        ShellEntry entry = CreateEntry("DeleteMe", "Delete Me");
+        var vm = new ShellItemsViewModel(
+            _ => new List<ShellEntry> { entry },
+            deleteExecutor: _ => Task.CompletedTask);
+        await vm.LoadAsync(MenuScene.File);
+
+        bool ok = await vm.DeleteAsync(entry);
+
+        Assert.True(ok);
+        Assert.Empty(vm.AllEntries);
+        Assert.Empty(vm.FilteredEntries);
+        Assert.Null(vm.LastError);
+        Assert.False(vm.IsBusy);
+    }
+
+    [Fact]
+    public async Task DeleteAsync_KeepsEntryAndSetsLastErrorOnFailure()
+    {
+        ShellEntry entry = CreateEntry("Protected", "Protected");
+        var vm = new ShellItemsViewModel(
+            _ => new List<ShellEntry> { entry },
+            deleteExecutor: _ => throw new InvalidOperationException("Protected entry"));
+        await vm.LoadAsync(MenuScene.File);
+
+        bool ok = await vm.DeleteAsync(entry);
+
+        Assert.False(ok);
+        Assert.Single(vm.AllEntries);
+        Assert.Single(vm.FilteredEntries);
+        Assert.Equal("Protected entry", vm.LastError);
+        Assert.False(vm.IsBusy);
+    }
 }
