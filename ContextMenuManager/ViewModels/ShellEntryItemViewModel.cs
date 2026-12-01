@@ -70,8 +70,11 @@ public sealed class ShellEntryItemViewModel : ObservableObject
             return;
         }
 
-        SoftwareBitmapSource source = new();
-        await source.SetBitmapAsync(bitmap);
-        IconSource = source;
+        using (bitmap)
+        {
+            SoftwareBitmapSource source = new();
+            await source.SetBitmapAsync(bitmap);
+            IconSource = source;
+        }
     }
 }

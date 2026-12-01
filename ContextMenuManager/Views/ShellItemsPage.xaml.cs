@@ -70,7 +70,7 @@ public sealed partial class ShellItemsPage : Page
             foreach (ShellEntry entry in _viewModel.AllEntries)
             {
                 if (cts.IsCancellationRequested) return;
-                SoftwareBitmap? bmp = await Task.Run(() => ShellEntryIconLoader.LoadIcon(entry));
+                using SoftwareBitmap? bmp = await Task.Run(() => ShellEntryIconLoader.LoadIcon(entry));
                 if (cts.IsCancellationRequested) return;
                 if (_itemVms.TryGetValue(entry, out var vm))
                 {
@@ -291,9 +291,12 @@ public sealed partial class ShellItemsPage : Page
 
     private async Task ShowErrorAsync(string message)
     {
+        XamlRoot? root = XamlRoot ?? App.MainWindow?.Content?.XamlRoot;
+        if (root == null) return;
+
         ContentDialog dialog = new()
         {
-            XamlRoot = XamlRoot,
+            XamlRoot = root,
             Title = Loc.Get("ErrorTitle"),
             Content = message,
             CloseButtonText = Loc.Get("Cancel"),
