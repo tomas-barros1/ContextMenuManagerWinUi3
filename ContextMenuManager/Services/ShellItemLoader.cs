@@ -123,7 +123,6 @@ public static class ShellItemLoader
         foreach (string keyName in shellKey.GetSubKeyNames())
         {
             ShellEntry entry = new ShellEntry($@"{shellPath}\{keyName}", isShellEx: false).Initialize();
-            entry.LoadIcon();
             entries.Add(entry);
         }
     }
@@ -149,7 +148,6 @@ public static class ShellItemLoader
             }
 
             ShellEntry entry = new ShellEntry(regPath, isShellEx: true, guid).Initialize();
-            entry.LoadIcon();
             entries.Add(entry);
         }
     }

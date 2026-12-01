@@ -21,6 +21,7 @@ public partial class App : Application
     {
         try
         {
+            Models.ShellEntry.Localize = Services.Loc.Get;
             string? lang = Services.AppConfig.Get(LanguageOverrideKey);
             if (!string.IsNullOrEmpty(lang))
             {

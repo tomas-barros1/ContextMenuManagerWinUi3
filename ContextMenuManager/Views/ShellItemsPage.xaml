@@ -3,7 +3,7 @@
     x:Class="ContextMenuManager.Views.ShellItemsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:models="using:ContextMenuManager.Models">
+    xmlns:vm="using:ContextMenuManager.ViewModels">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -63,7 +63,7 @@
             SelectionMode="None"
             IsItemClickEnabled="False">
             <ListView.ItemTemplate>
-                <DataTemplate x:DataType="models:ShellEntry">
+                <DataTemplate x:DataType="vm:ShellEntryItemViewModel">
                     <Grid ColumnSpacing="8" Padding="12,8,12,8" ToolTipService.ToolTip="{x:Bind Tooltip, Mode=OneWay}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="32" />

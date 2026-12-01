@@ -1,19 +1,20 @@
 using System.Diagnostics;
-using Windows.Graphics.Imaging;
 using ContextMenuManager.Services;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace ContextMenuManager.Models;
 
 /// <summary>
 /// A shell context menu entry loaded from the registry.
-/// Port of ContextMenuManager.Controls.ShellItem / ShellExItem (MVP subset).
+/// Pure domain model (no UI framework dependencies); call <see cref="Initialize"/> or <see cref="Refresh"/>
+/// to populate cached properties from <see cref="RegistryEx.Store"/>.
 /// </summary>
 public sealed class ShellEntry : ObservableObject
 {
     public const string CommandStorePath = @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\CommandStore\shell";
     private const string OpenInNewWindowPath = @"HKEY_CLASSES_ROOT\Folder\shell\opennewwindow";
+
+    /// <summary>Localized string resolver; wired to <c>Loc.Get</c> by the app at startup.</summary>
+    public static Func<string, string> Localize { get; set; } = static key => key;
 
     /// <summary>Special key names whose display names live in windows.storage.dll.</summary>
     private static readonly Dictionary<string, int> DefaultNameIndexes = new(StringComparer.OrdinalIgnoreCase)
@@ -32,7 +33,18 @@ public sealed class ShellEntry : ObservableObject
     };
 
     private bool _isVisible;
-    private SoftwareBitmapSource? _iconSource;
+    private string _command = string.Empty;
+    private string? _itemFilePath;
+    private bool _hasSubItems;
+    private string _title = string.Empty;
+    private string _tooltip = string.Empty;
+    private string? _iconLocation;
+    private bool _hasShield;
+    private string? _positionValue;
+    private bool _onlyWithShift;
+    private bool _onlyInExplorer;
+    private bool _noWorkingDirectory;
+    private bool _neverDefault;
 
     public ShellEntry(string regPath, bool isShellEx, Guid guid = default)
     {
@@ -47,20 +59,16 @@ public sealed class ShellEntry : ObservableObject
     public string KeyName => RegistryEx.GetKeyName(RegPath);
     public string CommandPath => $@"{RegPath}\command";
 
-    private string Command => RegistryEx.GetValue(CommandPath, "")?.ToString() ?? string.Empty;
-
-    public string? ItemFilePath =>
-        GetGuidFilePath() ?? ObjectPath.ExtractFilePath(Command);
+    public string? ItemFilePath => _itemFilePath;
 
     public bool IsOpenItem => KeyName.Equals("open", StringComparison.OrdinalIgnoreCase);
 
-    public bool HasSubItems =>
-        RegistryEx.GetValue(RegPath, "SubCommands") != null
-        || !string.IsNullOrEmpty(RegistryEx.GetValue(RegPath, "ExtendedSubCommandsKey")?.ToString());
+    public bool HasSubItems => _hasSubItems;
 
-    public Visibility HasSubItemsVisibility => HasSubItems ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>Shell items can be edited; ShellEx (COM) handlers cannot.</summary>
+    public bool CanEdit => !IsShellEx;
 
-    public string Title => StripMnemonics(ResolveTitle());
+    public string Title => _title;
 
     /// <summary>
     /// Removes menu accelerator markers from display text: "&O" marks the keyboard
@@ -69,77 +77,7 @@ public sealed class ShellEntry : ObservableObject
     private static string StripMnemonics(string text) =>
         text.Replace("&&", "\u0000").Replace("&", "").Replace("\u0000", "&");
 
-    public string Tooltip =>
-        !string.IsNullOrEmpty(ItemFilePath) ? ItemFilePath
-        : IsShellEx ? RegPath
-        : !string.IsNullOrEmpty(Command) ? Command
-        : RegPath;
-
-    public SoftwareBitmapSource? IconSource
-    {
-        get => _iconSource;
-        set => SetProperty(ref _iconSource, value);
-    }
-
-    public SoftwareBitmap? Icon { get; private set; }
-
-    /// <summary>Loads the icon in the background; call before binding to the UI.</summary>
-    public void LoadIcon()
-    {
-        Icon = IsShellEx ? LoadShellExIcon() : LoadShellIcon();
-    }
-
-    private SoftwareBitmap? LoadShellIcon()
-    {
-        string? iconLocation = RegistryEx.GetValue(RegPath, "Icon")?.ToString();
-        if (!string.IsNullOrEmpty(iconLocation))
-        {
-            SoftwareBitmap? bmp = ShellIcons.GetIconFromLocation(iconLocation);
-            if (bmp != null) return bmp;
-            string? path = iconLocation.Split(',')[0];
-            if (Path.GetExtension(path)?.ToLowerInvariant() == ".exe")
-            {
-                return ShellIcons.GetIconFromFile("imageres.dll", -15);
-            }
-        }
-
-        if (RegistryEx.GetValue(RegPath, "HasLUAShield") != null)
-        {
-            return ShellIcons.GetIconFromFile("imageres.dll", -78);
-        }
-
-        string? filePath = ItemFilePath;
-        if (!string.IsNullOrEmpty(filePath))
-        {
-            return ShellIcons.GetFileIcon(filePath)
-                ?? (Path.HasExtension(filePath) ? ShellIcons.GetExtensionIcon(Path.GetExtension(filePath)) : null)
-                ?? ShellIcons.GetIconFromFile("imageres.dll", -2);
-        }
-
-        return ShellIcons.GetIconFromFile("imageres.dll", -2);
-    }
-
-    private SoftwareBitmap? LoadShellExIcon()
-    {
-        if (Guid == Guid.Empty) return ShellIcons.GetIconFromFile("imageres.dll", -2);
-
-        string? clsidPath = GetClsidPath();
-        if (clsidPath != null)
-        {
-            string? iconLocation = RegistryEx.GetValue(clsidPath, "DefaultIcon")?.ToString();
-            SoftwareBitmap? bmp = ShellIcons.GetIconFromLocation(iconLocation);
-            if (bmp != null) return bmp;
-        }
-
-        string? filePath = GetGuidFilePath();
-        if (!string.IsNullOrEmpty(filePath))
-        {
-            return ShellIcons.GetFileIcon(filePath)
-                ?? ShellIcons.GetIconFromFile("imageres.dll", -2);
-        }
-
-        return ShellIcons.GetIconFromFile("imageres.dll", -2);
-    }
+    public string Tooltip => _tooltip;
 
     private string ResolveTitle()
     {
@@ -201,18 +139,18 @@ public sealed class ShellEntry : ObservableObject
             : KeyName;
     }
 
-    private string? GetClsidPath()
+    public string? GetClsidPath()
     {
         if (Guid == Guid.Empty) return null;
         foreach (string clsidRoot in ClsidRoots)
         {
             string path = $@"{clsidRoot}\{Guid:B}";
-            if (RegistryEx.GetRegistryKey(path) != null) return path;
+            if (RegistryEx.KeyExists(path)) return path;
         }
         return null;
     }
 
-    private string? GetGuidFilePath()
+    public string? GetGuidFilePath()
     {
         if (Guid == Guid.Empty) return null;
 
@@ -304,7 +242,7 @@ public sealed class ShellEntry : ObservableObject
             await RegistryBackup.ExecuteAsync(new[] { RegPath }, RegistryBackup.DefaultDirectory,
                 "visibility change", () => SetShellVisible(visible));
         }
-        RefreshDisplay();
+        Refresh();
     }
 
     public Task EditWithBackupAsync(Action edit) => RegistryBackup.ExecuteAsync(
@@ -316,6 +254,7 @@ public sealed class ShellEntry : ObservableObject
     {
         InitialVisible = IsVisible;
         _isVisible = InitialVisible;
+        Refresh();
         return this;
     }
 
@@ -328,7 +267,7 @@ public sealed class ShellEntry : ObservableObject
     // ---- Deletion ----
 
     private void EnsureCanRemove() => ShellEntryProtection.EnsureCanRemove(
-        KeyName, IsShellEx, Guid, AppConfig.ProtectOpenItems, Loc.Get("ProtectedEntryMessage"));
+        KeyName, IsShellEx, Guid, AppConfig.ProtectOpenItems, Localize("ProtectedEntryMessage"));
 
     public async Task DeleteAsync()
     {
@@ -340,23 +279,40 @@ public sealed class ShellEntry : ObservableObject
             string other = IsVisible
                 ? $@"{ShellExPath}\-ContextMenuHandlers\{KeyName}"
                 : $@"{ShellExPath}\ContextMenuHandlers\{KeyName}";
-            using var otherKey = RegistryEx.GetRegistryKey(other);
-            if (otherKey != null) paths.Add(other);
+            if (RegistryEx.KeyExists(other)) paths.Add(other);
         }
         await RegistryBackup.DeleteAsync(paths, RegistryBackup.DefaultDirectory);
     }
 
     // ---- Editing (port of the original's context menu actions) ----
 
-    /// <summary>Shell items can be edited; ShellEx (COM) handlers cannot.</summary>
-    public Visibility EditMenuVisibility => IsShellEx ? Visibility.Collapsed : Visibility.Visible;
-
-    public void RefreshDisplay()
+    /// <summary>Reloads cached metadata from the registry and notifies bindings.</summary>
+    public void Refresh()
     {
+        _command = RegistryEx.GetValue(CommandPath, "")?.ToString() ?? string.Empty;
+        _itemFilePath = GetGuidFilePath() ?? ObjectPath.ExtractFilePath(_command);
+        _hasSubItems = RegistryEx.GetValue(RegPath, "SubCommands") != null
+            || !string.IsNullOrEmpty(RegistryEx.GetValue(RegPath, "ExtendedSubCommandsKey")?.ToString());
+        _title = StripMnemonics(ResolveTitle());
+        _tooltip = !string.IsNullOrEmpty(_itemFilePath) ? _itemFilePath
+            : IsShellEx ? RegPath
+            : !string.IsNullOrEmpty(_command) ? _command
+            : RegPath;
+        _iconLocation = RegistryEx.GetValue(RegPath, "Icon")?.ToString();
+        _hasShield = RegistryEx.GetValue(RegPath, "HasLUAShield") != null;
+        _positionValue = RegistryEx.GetValue(RegPath, "Position")?.ToString()?.ToLowerInvariant();
+        _onlyWithShift = RegistryEx.GetValue(RegPath, "Extended") != null;
+        _onlyInExplorer = RegistryEx.GetValue(RegPath, "OnlyInBrowserWindow") != null;
+        _noWorkingDirectory = RegistryEx.GetValue(RegPath, "NoWorkingDirectory") != null;
+        _neverDefault = RegistryEx.GetValue(RegPath, "NeverDefault") != null;
+
         RaisePropertyChanged(nameof(Title));
         RaisePropertyChanged(nameof(Tooltip));
-        RaisePropertyChanged(nameof(HasSubItemsVisibility));
-        RaisePropertyChanged(nameof(EditMenuVisibility));
+        RaisePropertyChanged(nameof(HasSubItems));
+        RaisePropertyChanged(nameof(CanEdit));
+        RaisePropertyChanged(nameof(ItemFilePath));
+        RaisePropertyChanged(nameof(ItemCommand));
+        RaisePropertyChanged(nameof(IconLocation));
         RaisePropertyChanged(nameof(OnlyWithShift));
         RaisePropertyChanged(nameof(OnlyInExplorer));
         RaisePropertyChanged(nameof(NoWorkingDirectory));
@@ -373,7 +329,7 @@ public sealed class ShellEntry : ObservableObject
         // Windows hides menu items whose resolved name is 80+ characters long.
         if (!string.IsNullOrEmpty(text) && IndirectString.GetDirectString(text).Length >= 80)
         {
-            throw new InvalidOperationException(Loc.Get("ErrorTextTooLong"));
+            throw new InvalidOperationException(Localize("ErrorTextTooLong"));
         }
 
         if (string.IsNullOrEmpty(text))
@@ -384,32 +340,33 @@ public sealed class ShellEntry : ObservableObject
         {
             RegistryEx.SetValue(RegPath, "MUIVerb", text);
         }
-        RefreshDisplay();
+        Refresh();
     }
 
-    public string ItemCommand => RegistryEx.GetValue(CommandPath, "")?.ToString() ?? string.Empty;
+    public string ItemCommand => _command;
 
     public void SetCommand(string command)
     {
         RegistryEx.SetValue(CommandPath, "", command);
+        Refresh();
     }
 
-    public string? IconLocation => RegistryEx.GetValue(RegPath, "Icon")?.ToString();
+    public string? IconLocation => _iconLocation;
 
     public void SetIcon(string location)
     {
         RegistryEx.SetValue(RegPath, "Icon", location);
-        RefreshDisplay();
+        Refresh();
     }
 
     public void RemoveIcon()
     {
         RegistryEx.DeleteValue(RegPath, "Icon");
         RegistryEx.DeleteValue(RegPath, "HasLUAShield");
-        RefreshDisplay();
+        Refresh();
     }
 
-    public bool HasShield => RegistryEx.GetValue(RegPath, "HasLUAShield") != null;
+    public bool HasShield => _hasShield;
 
     public void SetShield(bool value)
     {
@@ -421,14 +378,12 @@ public sealed class ShellEntry : ObservableObject
         {
             RegistryEx.DeleteValue(RegPath, "HasLUAShield");
         }
-        RefreshDisplay();
+        Refresh();
     }
 
-    private string? PositionValue => RegistryEx.GetValue(RegPath, "Position")?.ToString()?.ToLowerInvariant();
-
-    public bool IsPositionDefault => PositionValue is not ("top" or "bottom");
-    public bool IsPositionTop => PositionValue == "top";
-    public bool IsPositionBottom => PositionValue == "bottom";
+    public bool IsPositionDefault => _positionValue is not ("top" or "bottom");
+    public bool IsPositionTop => _positionValue == "top";
+    public bool IsPositionBottom => _positionValue == "bottom";
 
     public void SetPosition(string? position)
     {
@@ -440,13 +395,13 @@ public sealed class ShellEntry : ObservableObject
         {
             RegistryEx.DeleteValue(RegPath, "Position");
         }
-        RefreshDisplay();
+        Refresh();
     }
 
-    public bool OnlyWithShift => RegistryEx.GetValue(RegPath, "Extended") != null;
-    public bool OnlyInExplorer => RegistryEx.GetValue(RegPath, "OnlyInBrowserWindow") != null;
-    public bool NoWorkingDirectory => RegistryEx.GetValue(RegPath, "NoWorkingDirectory") != null;
-    public bool NeverDefault => RegistryEx.GetValue(RegPath, "NeverDefault") != null;
+    public bool OnlyWithShift => _onlyWithShift;
+    public bool OnlyInExplorer => _onlyInExplorer;
+    public bool NoWorkingDirectory => _noWorkingDirectory;
+    public bool NeverDefault => _neverDefault;
 
     private void SetFlagValue(string valueName, bool value)
     {
@@ -458,7 +413,7 @@ public sealed class ShellEntry : ObservableObject
         {
             RegistryEx.DeleteValue(RegPath, valueName);
         }
-        RefreshDisplay();
+        Refresh();
     }
 
     public void SetOnlyWithShift(bool value) => SetFlagValue("Extended", value);

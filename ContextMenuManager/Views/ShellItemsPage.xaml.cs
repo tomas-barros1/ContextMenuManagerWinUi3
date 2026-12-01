@@ -4,18 +4,18 @@ using Windows.Storage;
 using Windows.Storage.Pickers;
 using ContextMenuManager.Models;
 using ContextMenuManager.Services;
+using ContextMenuManager.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Media.Imaging;
 
 namespace ContextMenuManager.Views;
 
 public sealed partial class ShellItemsPage : Page
 {
     private MenuScene _scene;
-    private List<ShellEntry> _allItems = new();
-    private readonly ObservableCollection<ShellEntry> _items = new();
+    private List<ShellEntryItemViewModel> _allItems = new();
+    private readonly ObservableCollection<ShellEntryItemViewModel> _items = new();
     private CancellationTokenSource? _loadCts;
     private bool _suppressToggle;
 
@@ -51,18 +51,17 @@ public sealed partial class ShellItemsPage : Page
             List<ShellEntry> loaded = await Task.Run(() => ShellItemLoader.LoadScene(scene));
             if (cts.IsCancellationRequested) return;
 
-            _allItems = loaded;
+            _allItems = loaded.Select(e => new ShellEntryItemViewModel(e)).ToList();
             ApplyFilter();
 
             ItemsList.IsEnabled = true;
 
-            foreach (ShellEntry item in _allItems)
+            foreach (ShellEntryItemViewModel item in _allItems)
             {
                 if (cts.IsCancellationRequested) return;
-                if (item.Icon == null) continue;
-                SoftwareBitmapSource source = new();
-                await source.SetBitmapAsync(item.Icon);
-                item.IconSource = source;
+                SoftwareBitmap? bmp = await Task.Run(() => ShellEntryIconLoader.LoadIcon(item.Entry));
+                if (cts.IsCancellationRequested) return;
+                await item.SetBitmapAsync(bmp);
             }
         }
         finally
@@ -79,11 +78,11 @@ public sealed partial class ShellItemsPage : Page
         string query = SearchBox.Text?.Trim() ?? string.Empty;
 
         _items.Clear();
-        foreach (ShellEntry item in _allItems)
+        foreach (ShellEntryItemViewModel item in _allItems)
         {
             if (query.Length == 0
                 || item.Title.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || item.KeyName.Contains(query, StringComparison.OrdinalIgnoreCase))
+                || item.Entry.KeyName.Contains(query, StringComparison.OrdinalIgnoreCase))
             {
                 _items.Add(item);
             }
@@ -105,7 +104,8 @@ public sealed partial class ShellItemsPage : Page
     private async void OnToggleChanged(object sender, RoutedEventArgs e)
     {
         if (_suppressToggle) return;
-        if (sender is not CheckBox checkBox || checkBox.DataContext is not ShellEntry item) return;
+        if (sender is not CheckBox checkBox || checkBox.DataContext is not ShellEntryItemViewModel vm) return;
+        ShellEntry item = vm.Entry;
 
         bool target = checkBox.IsChecked == true;
         ItemsList.IsEnabled = false;
@@ -495,7 +495,8 @@ public sealed partial class ShellItemsPage : Page
 
     private async void OnDelete(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement { DataContext: ShellEntry item }) return;
+        if (sender is not FrameworkElement { DataContext: ShellEntryItemViewModel vm }) return;
+        ShellEntry item = vm.Entry;
 
         ContentDialog dialog = new()
         {
@@ -514,8 +515,8 @@ public sealed partial class ShellItemsPage : Page
         try
         {
             await item.DeleteAsync();
-            _allItems.Remove(item);
-            _items.Remove(item);
+            _allItems.Remove(vm);
+            _items.Remove(vm);
             CountText.Text = _items.Count == 0
                 ? Loc.Get("NoItems")
                 : Loc.Format("ItemCount", _items.Count);
@@ -545,7 +546,12 @@ public sealed partial class ShellItemsPage : Page
     // ---- Editing ----
 
     private static ShellEntry? GetItem(object sender) =>
-        sender is FrameworkElement { DataContext: ShellEntry entry } ? entry : null;
+        (sender as FrameworkElement)?.DataContext switch
+        {
+            ShellEntryItemViewModel vm => vm.Entry,
+            ShellEntry entry => entry,
+            _ => null,
+        };
 
     /// <summary>Asks for confirmation when editing the 'open' verb, which Windows relies on.</summary>
     private async Task<bool> ConfirmOpenItemAsync(ShellEntry item)
@@ -595,7 +601,7 @@ public sealed partial class ShellItemsPage : Page
         }
         catch (Exception ex)
         {
-            item.RefreshDisplay();
+            item.Refresh();
             await ShowErrorAsync(Loc.Format("OperationFailed", ex.Message));
         }
         finally
@@ -606,17 +612,10 @@ public sealed partial class ShellItemsPage : Page
 
     private async Task RefreshItemIconAsync(ShellEntry item)
     {
-        await Task.Run(item.LoadIcon);
-        if (item.Icon == null)
-        {
-            item.IconSource = null;
-        }
-        else
-        {
-            SoftwareBitmapSource source = new();
-            await source.SetBitmapAsync(item.Icon);
-            item.IconSource = source;
-        }
+        var vm = _allItems.FirstOrDefault(x => ReferenceEquals(x.Entry, item));
+        if (vm == null) return;
+        SoftwareBitmap? bmp = await Task.Run(() => ShellEntryIconLoader.LoadIcon(item));
+        await vm.SetBitmapAsync(bmp);
     }
 
     private async void OnRename(object sender, RoutedEventArgs e)
