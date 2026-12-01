@@ -31,6 +31,7 @@
     <Compile Include="../ContextMenuManager/Services/RegistryBackup.cs" Link="Services/RegistryBackup.cs" />
     <Compile Include="../ContextMenuManager/Services/RegistryExport.cs" Link="Services/RegistryExport.cs" />
     <Compile Include="../ContextMenuManager/Services/RegistryEx.cs" Link="Services/RegistryEx.cs" />
+    <Compile Include="../ContextMenuManager/Services/IRegistryStore.cs" Link="Services/IRegistryStore.cs" />
     <Compile Include="../ContextMenuManager/Services/ShellExVisibility.cs" Link="Services/ShellExVisibility.cs" />
   </ItemGroup>
 </Project>

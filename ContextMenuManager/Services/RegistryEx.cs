@@ -8,6 +8,8 @@ namespace ContextMenuManager.Services;
 /// </summary>
 public static class RegistryEx
 {
+    public static IRegistryStore Store { get; set; } = new WindowsRegistryStore();
+
     private static void GetRootAndSubPath(string regPath, out RegistryKey root, out string subPath)
     {
         string rootName;
@@ -49,54 +51,26 @@ public static class RegistryEx
         }
     }
 
-    public static object? GetValue(string regPath, string valueName) => Registry.GetValue(regPath, valueName, null);
+    public static bool KeyExists(string regPath) => Store.KeyExists(regPath);
+
+    public static void CreateKey(string regPath) => Store.CreateKey(regPath);
+
+    public static string[] GetSubKeyNames(string regPath) => Store.GetSubKeyNames(regPath);
+
+    public static object? GetValue(string regPath, string valueName) => Store.GetValue(regPath, valueName);
 
     public static void SetValue(string regPath, string valueName, object value) =>
-        Registry.SetValue(regPath, valueName, value);
+        Store.SetValue(regPath, valueName, value);
 
-    public static void DeleteValue(string regPath, string valueName)
-    {
-        using RegistryKey? key = GetRegistryKey(regPath, writable: true);
-        key?.DeleteValue(valueName, throwOnMissingValue: false);
-    }
+    public static void DeleteValue(string regPath, string valueName) =>
+        Store.DeleteValue(regPath, valueName);
 
-    public static void DeleteKeyTree(string regPath)
-    {
-        string parentPath = GetParentPath(regPath);
-        string keyName = GetKeyName(regPath);
-        try
-        {
-            using RegistryKey? parent = GetRegistryKey(parentPath, writable: true);
-            parent?.DeleteSubKeyTree(keyName);
-        }
-        catch (ArgumentException)
-        {
-            // Subkey does not exist — nothing to delete.
-        }
-    }
+    public static void DeleteKeyTree(string regPath) =>
+        Store.DeleteKeyTree(regPath);
 
-    public static void CopyTo(string srcPath, string dstPath)
-    {
-        using RegistryKey src = GetRegistryKey(srcPath) ?? throw new InvalidOperationException($"Key not found: {srcPath}");
-        using RegistryKey dst = GetRegistryKey(dstPath, writable: true, create: true)
-            ?? throw new InvalidOperationException($"Cannot create key: {dstPath}");
+    public static void CopyTo(string srcPath, string dstPath) =>
+        Store.CopyTo(srcPath, dstPath);
 
-        foreach (string valueName in src.GetValueNames())
-        {
-            dst.SetValue(valueName,
-                src.GetValue(valueName, null, RegistryValueOptions.DoNotExpandEnvironmentNames) ?? string.Empty,
-                src.GetValueKind(valueName));
-        }
-
-        foreach (string subKeyName in src.GetSubKeyNames())
-        {
-            CopyTo($"{srcPath}\\{subKeyName}", $"{dstPath}\\{subKeyName}");
-        }
-    }
-
-    public static void MoveTo(string srcPath, string dstPath)
-    {
-        CopyTo(srcPath, dstPath);
-        DeleteKeyTree(srcPath);
-    }
+    public static void MoveTo(string srcPath, string dstPath) =>
+        Store.MoveTo(srcPath, dstPath);
 }
