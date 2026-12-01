@@ -71,4 +71,15 @@ public sealed class RegistryStoreTests : IDisposable
 
         Assert.Equal(new[] { "Alpha", "Beta" }, names);
     }
+
+    [Fact]
+    public void ParallelReadsAndWrites_DoNotCorruptStore()
+    {
+        System.Threading.Tasks.Parallel.For(0, 50, i =>
+        {
+            string path = $@"HKEY_CLASSES_ROOT\*\shell\Parallel{i}";
+            _store.SetValue(path, "MUIVerb", $"App {i}");
+            Assert.Equal($"App {i}", _store.GetValue(path, "MUIVerb"));
+        });
+    }
 }

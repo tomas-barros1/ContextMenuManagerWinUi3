@@ -36,11 +36,14 @@ public sealed partial class ShellItemsPage : Page
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = null;
     }
 
     private async Task LoadItemsAsync()
     {
         _loadCts?.Cancel();
+        _loadCts?.Dispose();
         CancellationTokenSource cts = new();
         _loadCts = cts;
 
