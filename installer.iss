@@ -3,7 +3,7 @@
 ; Expects the app published to .\publish (dotnet publish -r win-x64 -p:SelfContained=true)
 
 #ifndef AppVersion
-#define AppVersion "0.1.1"
+#define AppVersion "0.1.2"
 #endif
 
 [Setup]
